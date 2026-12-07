@@ -1,5 +1,4 @@
-#include "models/card.h"
-
+#include "card.h"
 
 Card::Card(
     int id,
@@ -25,51 +24,41 @@ Card::Card(
     this->collected_at = collected_at;
 }
 
-
 int Card::getId() const {
     return id;
 }
-
 
 const std::string& Card::getName() const {
     return name;
 }
 
-
 const std::string& Card::getDomain() const {
     return domain;
 }
-
 
 const std::string& Card::getAddress() const {
     return address;
 }
 
-
 const std::string& Card::getCity() const {
     return city;
 }
-
 
 const std::string& Card::getHours() const {
     return hours;
 }
 
-
 const std::string& Card::getServices() const {
     return services;
 }
-
 
 const std::string& Card::getUrl() const {
     return url;
 }
 
-
 const std::string& Card::getSource() const {
     return source;
 }
-
 
 const std::string& Card::getCollectedAt() const {
     return collected_at;

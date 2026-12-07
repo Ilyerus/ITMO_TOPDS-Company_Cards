@@ -1,20 +1,10 @@
 #pragma once
 
+#include "card.h"
+
 #include <string>
 #include <string_view>
 #include <vector>
-
-struct CardRecord {
-    int row_num = 0;
-    std::string name;
-    std::string own_domain;
-    std::string address;
-    std::string city;
-    std::string schedule;
-    std::string services;
-    std::string url;
-    std::string date;
-};
 
 enum class CheckSeverity {
     Ok,
@@ -23,7 +13,7 @@ enum class CheckSeverity {
 };
 
 struct RowAuditResult {
-    CardRecord card;
+    Card card;
     CheckSeverity severity = CheckSeverity::Ok;
     std::vector<std::string> issues;
 
@@ -52,9 +42,20 @@ std::string ToLowerUtf8(std::string_view input);
 std::string ExtractHostFromUrl(std::string_view url);
 bool IsCatalogOrSocialHost(std::string_view host);
 
-std::vector<CardRecord> LoadCsvRecords(const std::string& filepath, std::vector<std::string>& parse_errors);
+std::vector<Card> LoadCsvRecords(
+    const std::string& filepath,
+    std::vector<std::string>& parse_errors
+);
+
 void ValidateRecordContours(RowAuditResult& audit);
 AuditSummary BuildAuditSummary(const std::vector<RowAuditResult>& results);
 
-bool SaveQualityReportCsv(const std::string& filepath, const std::vector<RowAuditResult>& results);
-bool SaveErrorsLogCsv(const std::string& filepath, const std::vector<RowAuditResult>& results);
+bool SaveQualityReportCsv(
+    const std::string& filepath,
+    const std::vector<RowAuditResult>& results
+);
+
+bool SaveErrorsLogCsv(
+    const std::string& filepath,
+    const std::vector<RowAuditResult>& results
+);

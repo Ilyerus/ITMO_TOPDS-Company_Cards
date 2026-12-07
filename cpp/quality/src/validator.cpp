@@ -16,11 +16,20 @@ const array<string, 8> kolonki{
     "название", "собственный домен", "адрес точки", "город",
     "график", "услуги", "URL", "дата"
 };
+
 using Polya = array<string, 8>;
 
-Polya PolyaKartochki(const CardRecord& card) {
-    return {card.name, card.own_domain, card.address, card.city,
-            card.schedule, card.services, card.url, card.date};
+Polya PolyaKartochki(const Card& card) {
+    return {
+        card.getName(),
+        card.getDomain(),
+        card.getAddress(),
+        card.getCity(),
+        card.getHours(),
+        card.getServices(),
+        card.getUrl(),
+        card.getCollectedAt()
+    };
 }
 
 string Trim(string_view value) {
@@ -143,9 +152,9 @@ bool SaveReport(const string& path, const vector<RowAuditResult>& results,
             }
             issues += issue;
         }
-        out << audit.card.row_num;
+        out << audit.card.getId();
         for (string_view cell : array<string_view, 8>{
-                 audit.card.name, audit.card.url, SeverityName(audit.severity), issues,
+                 audit.card.getName(), audit.card.getUrl(), SeverityName(audit.severity), issues,
                  audit.http_status, audit.effective_url, audit.page_title, audit.content_verdict}) {
             out << ',';
             WriteCell(out, cell);
@@ -222,7 +231,7 @@ bool IsCatalogOrSocialHost(string_view host) {
     return false;
 }
 
-vector<CardRecord> LoadCsvRecords(const string& filepath, vector<string>& parse_errors) {
+vector<Card> LoadCsvRecords(const string& filepath, vector<string>& parse_errors) {
     ifstream input(filepath, ios::binary);
     if (!input) {
         throw runtime_error("Cannot open CSV: " + filepath);
@@ -245,7 +254,7 @@ vector<CardRecord> LoadCsvRecords(const string& filepath, vector<string>& parse_
         }
     }
 
-    vector<CardRecord> cards;
+    vector<Card> cards;
     int row = line;
     while (ProchitatStroku(input, fields, line, malformed)) {
         if (malformed || fields.size() != kolonki.size()) {
@@ -253,8 +262,18 @@ vector<CardRecord> LoadCsvRecords(const string& filepath, vector<string>& parse_
                 parse_errors.push_back("Row " + to_string(row) + ": invalid CSV record");
             }
         } else {
-            cards.push_back({row, fields[0], fields[1], fields[2], fields[3],
-                             fields[4], fields[5], fields[6], fields[7]});
+            cards.emplace_back(
+                row,
+                fields[0],
+                fields[1],
+                fields[2],
+                fields[3],
+                fields[4],
+                fields[5],
+                fields[6],
+                "",
+                fields[7]
+            );
         }
         row = line;
     }
@@ -274,15 +293,15 @@ void ValidateRecordContours(RowAuditResult& audit) {
         Issue(audit, required ? CheckSeverity::Fail : CheckSeverity::Warn,
               "Пропуск: " + string(kolonki[i]));
     }
-    auto domain = ToLowerUtf8(Trim(audit.card.own_domain));
+    auto domain = ToLowerUtf8(Trim(audit.card.getDomain()));
     if (!domain.empty() && (!ValidDomain(domain) || IsCatalogOrSocialHost(domain))) {
         Issue(audit, CheckSeverity::Warn, "Некорректный собственный домен");
     }
-    auto url = Trim(audit.card.url);
+    auto url = Trim(audit.card.getUrl());
     if (!url.empty() && ExtractHostFromUrl(url).empty()) {
         Issue(audit, CheckSeverity::Fail, "Некорректный URL");
     }
-    auto date = Trim(audit.card.date);
+    auto date = Trim(audit.card.getCollectedAt());
     if (!date.empty() && !ValidDate(date)) {
         Issue(audit, CheckSeverity::Fail, "Некорректная дата");
     }

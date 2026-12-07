@@ -5,7 +5,7 @@
 
 class Card {
 private:
-    int id;
+    int id = 0;
     std::string name;
     std::string domain;
     std::string address;
@@ -17,6 +17,8 @@ private:
     std::string collected_at;
 
 public:
+    Card() = default;
+
     Card(
         int id,
         const std::string& name,
