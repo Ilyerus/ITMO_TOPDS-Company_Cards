@@ -35,7 +35,18 @@ int main(int argc, char** argv) {
                 const auto url = string_view(audit.card.url).substr(first, last - first + 1);
                 if (!ExtractHostFromUrl(url).empty()) {
                     auto probe = checker.CheckUrl(url, audit.card.name);
-                    audit.http_status = probe.http_code == 0 ? "NO_RESPONSE" : to_string(probe.http_code);
+                    if (probe.attempted) {
+                        audit.http_status = probe.http_code == 0 ? "NO_RESPONSE" : to_string(probe.http_code);
+                    }
+                    for (long status : probe.retried_codes) {
+                        audit.issues.push_back("Повтор после HTTP " + to_string(status));
+                    }
+                    if (probe.verdict != "RELEVANT_OK") {
+                        audit.issues.push_back("Проверка URL: " + probe.verdict);
+                    }
+                    if (!audit.issues.empty() && audit.severity == CheckSeverity::Ok) {
+                        audit.severity = CheckSeverity::Warn;
+                    }
                     audit.effective_url = std::move(probe.effective_url);
                     audit.page_title = std::move(probe.page_title);
                     audit.content_verdict = std::move(probe.verdict);
