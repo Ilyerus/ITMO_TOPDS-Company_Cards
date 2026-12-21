@@ -6,6 +6,7 @@ from extract import normalize_domain, make_record
 API_URL = "https://catalog.api.2gis.com/3.0/items"
 FIELDS = "items.point,items.address,items.adm_div,items.schedule,items.contact_groups,items.rubrics"
 PAGE_SIZE = 10
+API_MAX_PAGES = 5
 DAY_NAMES = [("Mon", "Пн"), ("Tue", "Вт"), ("Wed", "Ср"), ("Thu", "Чт"), ("Fri", "Пт"), ("Sat", "Сб"), ("Sun", "Вс")]
 
 
@@ -13,14 +14,16 @@ class DgisSource:
     name = "2gis"
     check_robots = False
 
-    def __init__(self, api_key, query, max_pages):
+    def __init__(self, api_key, queries, max_pages):
         self.api_key = api_key
-        self.query = query
+        self.queries = queries
         self.max_pages = max_pages
+        if self.max_pages > API_MAX_PAGES:
+            self.max_pages = API_MAX_PAGES
 
-    def page_url(self, page):
+    def page_url(self, query, page):
         params = {
-            "q": self.query,
+            "q": query,
             "type": "branch",
             "fields": FIELDS,
             "page": page,
@@ -31,11 +34,18 @@ class DgisSource:
         return API_URL + "?" + urlencode(params)
 
     def start_urls(self):
-        return [self.page_url(1)]
+        urls = []
+        for query in self.queries:
+            urls.append(self.page_url(query, 1))
+        return urls
 
     def page_number(self, url):
         values = parse_qs(urlparse(url).query).get("page", ["1"])
         return int(values[0])
+
+    def query_of(self, url):
+        values = parse_qs(urlparse(url).query).get("q", [""])
+        return values[0]
 
     def city(self, item):
         for division in item.get("adm_div", []):
@@ -114,9 +124,10 @@ class DgisSource:
             records.append(record)
 
         page = self.page_number(url)
+        query = self.query_of(url)
         total = result.get("total", 0)
-        print("2gis page", page, ":", len(items), "items of", total)
+        print("2gis '" + query + "' page", page, ":", len(items), "items of", total)
         more_urls = []
         if len(items) > 0 and page * PAGE_SIZE < total and page < self.max_pages:
-            more_urls.append(self.page_url(page + 1))
+            more_urls.append(self.page_url(query, page + 1))
         return records, more_urls

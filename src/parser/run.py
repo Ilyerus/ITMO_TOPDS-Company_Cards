@@ -26,6 +26,13 @@ def read_manual_domains():
     return result
 
 
+def dgis_queries():
+    queries = []
+    for query in config.DGIS_QUERIES:
+        queries.append(query + " " + config.DGIS_CITY)
+    return queries
+
+
 def run_source(source, fetcher, storage, limit):
     queue = source.start_urls()
     seen = set()
@@ -87,7 +94,7 @@ def main():
             if api_key == "":
                 print("2gis skipped: set the key first, export " + config.DGIS_KEY_ENV + "=...")
             else:
-                processed = run_source(DgisSource(api_key, config.DGIS_QUERY, args.pages), fetcher, dgis_storage, args.limit)
+                processed = run_source(DgisSource(api_key, dgis_queries(), args.pages), fetcher, dgis_storage, args.limit)
                 print("2gis: pages processed", processed, "| new records", dgis_storage.new_records)
 
         if args.source == "site" or args.source == "all":
