@@ -1,7 +1,8 @@
+import os
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-RAW_DIR = PROJECT_ROOT / "data" / "raw"
+RAW_DIR = Path(os.environ.get("CARDS_RAW_DIR", PROJECT_ROOT / "data" / "raw"))
 HTML_DIR = RAW_DIR / "html"
 ERRORS_CSV = RAW_DIR / "errors.csv"
 
