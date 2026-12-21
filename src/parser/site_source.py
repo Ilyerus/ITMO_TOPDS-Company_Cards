@@ -2,7 +2,8 @@ from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
-from extract import (find_ld_json_items, address_from_ld, schedule_from_ld, text_lines,
+import config
+from extract import (clean_text, find_ld_json_items, address_from_ld, schedule_from_ld, text_lines,
                      looks_like_address, looks_like_schedule, make_record, normalize_domain)
 from fetcher import host_of
 
@@ -13,9 +14,11 @@ MAX_CONTACT_PAGES = 2
 
 class SiteSource:
     name = "site"
+    check_robots = True
 
-    def __init__(self, domains):
+    def __init__(self, domains, catalog_domains):
         self.domains = domains
+        self.catalog_domains = catalog_domains
         self.names = {}
 
     def start_urls(self):
@@ -61,9 +64,23 @@ class SiteSource:
                 break
         return links
 
+    def catalog_of(self, soup):
+        text = clean_text(soup.get_text(" ")).lower()
+        for marker in config.CATALOG_SITE_MARKERS:
+            if marker in text:
+                return config.CATALOG_SITE_MARKERS[marker]
+        return ""
+
     def parse(self, html, url):
         soup = BeautifulSoup(html, "html.parser")
         domain = normalize_domain(url)
+
+        if self.is_home_page(url):
+            catalog = self.catalog_of(soup)
+            if catalog != "":
+                self.catalog_domains.add(domain, catalog, url)
+                print("site", domain, "is made by", catalog, "- not the company's own site, skipped")
+                return [], []
         name = self.site_name(soup)
         if self.is_home_page(url) and name != "":
             self.names[domain] = name

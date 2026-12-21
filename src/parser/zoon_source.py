@@ -10,6 +10,7 @@ SERVICE_LABELS = ["Стоматология", "Тип мед. учреждени
 
 class ZoonSource:
     name = "zoon"
+    check_robots = True
 
     def __init__(self, max_pages):
         self.max_pages = max_pages

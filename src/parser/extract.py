@@ -90,7 +90,7 @@ def address_from_ld(item):
         return clean_text(address)
     if isinstance(address, dict):
         parts = []
-        for key in ["addressRegion", "addressLocality", "streetAddress"]:
+        for key in ["addressLocality", "streetAddress"]:
             value = address.get(key)
             if isinstance(value, str) and value.strip() != "":
                 parts.append(value)

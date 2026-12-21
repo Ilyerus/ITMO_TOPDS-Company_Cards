@@ -15,7 +15,11 @@ TIMEOUT_SECONDS = 30
 DEFAULT_DELAY_SECONDS = 3.0
 HOST_DELAY_SECONDS = {
     "zoon.ru": 6.0,
+    "catalog.api.2gis.com": 1.0,
 }
+
+DGIS_QUERY = "стоматология Ставрополь"
+DGIS_KEY_ENV = "DGIS_API_KEY"
 JITTER_SECONDS = 2.0
 
 MAX_RETRIES = 3
@@ -34,5 +38,12 @@ BLOCK_MARKERS = [
 ]
 SHORT_PAGE_MARKERS = ["captcha", "access denied"]
 SHORT_PAGE_LENGTH = 20000
+
+CATALOG_SITE_MARKERS = {
+    "разработано в zoon": "zoon",
+    "© zoon": "zoon",
+}
+CATALOG_DOMAINS_CSV = RAW_DIR / "catalog_domains.csv"
+MANUAL_DOMAINS_TXT = PROJECT_ROOT / "data" / "manual_domains.txt"
 
 RECORD_FIELDS = ["source", "name", "domain", "address", "city", "schedule", "services", "url", "collected_at"]

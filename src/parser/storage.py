@@ -45,3 +45,25 @@ class CsvStorage:
                 if domain != "" and domain not in result:
                     result.append(domain)
         return result
+
+
+class CatalogDomains:
+    def __init__(self):
+        self.path = config.CATALOG_DOMAINS_CSV
+        self.domains = set()
+        if self.path.exists():
+            with open(self.path, newline="", encoding="utf-8") as f:
+                for row in csv.DictReader(f):
+                    self.domains.add(row["domain"])
+
+    def add(self, domain, catalog, url):
+        if domain in self.domains:
+            return
+        config.RAW_DIR.mkdir(parents=True, exist_ok=True)
+        is_new = not self.path.exists()
+        with open(self.path, "a", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            if is_new:
+                writer.writerow(["domain", "catalog", "url"])
+            writer.writerow([domain, catalog, url])
+        self.domains.add(domain)

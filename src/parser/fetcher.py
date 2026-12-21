@@ -23,6 +23,10 @@ def host_of(url):
     return host
 
 
+def hide_key(url):
+    return re.sub(r"key=[^&]+", "key=***", url)
+
+
 def decode_body(response):
     content = response.content
     content_type = response.headers.get("Content-Type", "")
@@ -74,7 +78,7 @@ class Fetcher:
             writer = csv.writer(f)
             if is_new:
                 writer.writerow(["time", "source", "host", "url", "kind", "message"])
-            writer.writerow([datetime.now().isoformat(timespec="seconds"), source, host_of(url), url, kind, message])
+            writer.writerow([datetime.now().isoformat(timespec="seconds"), source, host_of(url), hide_key(url), kind, message])
 
     def cache_path(self, url):
         name = hashlib.md5(url.encode("utf-8")).hexdigest() + ".html"
@@ -122,7 +126,7 @@ class Fetcher:
             return True
         return rules.can_fetch("*", url)
 
-    def fetch(self, url, source):
+    def fetch(self, url, source, check_robots=True):
         host = host_of(url)
         if host in self.blocked_hosts:
             raise HostBlockedError(host)
@@ -132,7 +136,7 @@ class Fetcher:
             self.stats["from_cache"] += 1
             return path.read_text(encoding="utf-8")
 
-        if not self.allowed_by_robots(url):
+        if check_robots and not self.allowed_by_robots(url):
             self.log(source, url, "robots", "disallowed by robots.txt")
             return None
 
