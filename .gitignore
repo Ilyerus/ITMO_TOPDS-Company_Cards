@@ -1,2 +1,7 @@
-
 /build/
+.env
+.venv
+data/raw/html/
+data/**/html/
+.DS_Store
+__pycache__/
