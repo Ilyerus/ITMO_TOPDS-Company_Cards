@@ -9,6 +9,7 @@ from pathlib import Path
 from sqlalchemy import text
 
 from src.database import engine
+from src.normalize import normalize_card
 
 
 LEGACY = ("название", "собственный домен", "адрес точки", "город", "график",
@@ -135,6 +136,25 @@ def load_csv(db, path, source="legacy", report=None):
     return count
 
 
+NORMALIZED_UPSERT = text("""
+    INSERT INTO normalized_cards(snapshot_id, name, domain, address, city)
+    VALUES (:snapshot_id,:name,:domain,:address,:city)
+    ON CONFLICT (snapshot_id) DO UPDATE SET name=excluded.name,
+        domain=excluded.domain,address=excluded.address,city=excluded.city
+""")
+
+
+def normalize_snapshots(db):
+    count = 0
+    query = text("SELECT id, name, domain, address, city FROM card_snapshots")
+    rows = db.execute(query.execution_options(yield_per=500)).mappings()
+    for batch in rows.partitions(500):
+        values = [dict(snapshot_id=row["id"], **normalize_card(row)) for row in batch]
+        db.execute(NORMALIZED_UPSERT, values)
+        count += len(values)
+    return count
+
+
 def save_results(db, data):
     """One experiment per distinct payload. IDs in the input refer to snapshots."""
     fingerprint = digest(data)
@@ -147,12 +167,9 @@ def save_results(db, data):
     if run is None:
         return db.scalar(text("SELECT id FROM experiments WHERE fingerprint=:hash"),
                          {"hash": fingerprint})
-    for item in data.get("normalized", []):
-        db.execute(text("""
-            INSERT INTO normalized_cards VALUES (:snapshot_id,:name,:domain,:address,:city)
-            ON CONFLICT (snapshot_id) DO UPDATE SET name=excluded.name,
-                domain=excluded.domain,address=excluded.address,city=excluded.city
-        """), item)
+    if data.get("normalized"):
+        db.execute(NORMALIZED_UPSERT, data["normalized"])
+
     for item in data.get("pairs", []):
         left, right = sorted(item["snapshots"])
         pair = db.scalar(text("""
@@ -199,6 +216,7 @@ def main():
     export.add_argument("file", type=Path)
     export.add_argument("output", type=Path)
     commands.add_parser("results").add_argument("file", type=Path)
+    commands.add_parser("normalize")
     commands.add_parser("stats")
     args = parser.parse_args()
     if args.command == "validator-csv":
@@ -212,6 +230,10 @@ def main():
             with database.begin() as db:
                 count = load_csv(db, path, args.source, args.report)
             print(f"{path}: обработано строк: {count}")
+    elif args.command == "normalize":
+        with database.begin() as db:
+            count = normalize_snapshots(db)
+        print(f"Нормализовано снимков: {count}")
     elif args.command == "results":
         with database.begin() as db:
             run = save_results(db, json.loads(args.file.read_text(encoding="utf-8")))

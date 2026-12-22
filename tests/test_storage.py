@@ -14,7 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
 from src.database import engine
-from src.storage import ERRORS, PARSER, REPORT, export_validator, load_csv, save_results
+from src.storage import ERRORS, PARSER, REPORT, export_validator, load_csv, normalize_snapshots, save_results
 
 
 def setUpModule():
@@ -68,6 +68,17 @@ CsvStorage('site',['domain','address']).save(dict(zip(config.RECORD_FIELDS,sys.a
         self.assertEqual(load_csv(self.db, path, report=report), 0)
         self.assertEqual(self.scalar("SELECT hours FROM latest_cards"), "9–18")
         self.assertEqual(self.scalar("SELECT severity FROM quality_checks"), "WARN")
+
+    def test_normalize(self):
+        self.row[3] = "ул. Мира, д. 15А, корп. 2"
+        load_csv(self.db, self.write("cards.csv", PARSER, self.row))
+        for _ in range(2):
+            self.assertEqual(normalize_snapshots(self.db), 1)
+        row = self.db.execute(text("""
+            SELECT s.address, n.address FROM card_snapshots s
+            JOIN normalized_cards n ON n.snapshot_id = s.id
+        """)).one()
+        self.assertEqual(tuple(row), (self.row[3], "улица мира 15а корпус 2"))
 
     def test_history(self):
         updated = self.row.copy()
