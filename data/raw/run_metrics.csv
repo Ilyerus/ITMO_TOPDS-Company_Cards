@@ -1,2 +1,3 @@
 time,source,pages_loaded,requests,from_cache,errors,new_records,total_records,seconds,peak_memory_mb
 2026-12-23T16:25:44,2gis,456,404,52,0,888,1016,823.59,2.7
+2026-12-23T16:47:45,2gis,831,375,456,0,819,1835,758.42,2.9
