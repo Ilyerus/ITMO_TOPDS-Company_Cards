@@ -14,7 +14,8 @@ class DgisSource:
     name = "2gis"
     check_robots = False
 
-    def __init__(self, api_key, queries, max_pages):
+    def __init__(self, api_key, queries, max_pages, quiet=False):
+        self.quiet = quiet
         self.api_key = api_key
         self.queries = queries
         self.max_pages = max_pages
@@ -126,7 +127,8 @@ class DgisSource:
         page = self.page_number(url)
         query = self.query_of(url)
         total = result.get("total", 0)
-        print("2gis '" + query + "' page", page, ":", len(items), "items of", total)
+        if not self.quiet:
+            print("2gis '" + query + "' page", page, ":", len(items), "items of", total)
         more_urls = []
         if len(items) > 0 and page * PAGE_SIZE < total and page < self.max_pages:
             more_urls.append(self.page_url(query, page + 1))
