@@ -213,5 +213,9 @@ $('finish').onclick=()=>go(group.steps.length);
 $('query').oninput=$('filter').onchange=list;
 $('net').onchange=render;
 list();render();
+if(parent!==window){
+  new ResizeObserver(()=>parent.postMessage({graphHeight:document.body.offsetHeight},'*'))
+    .observe(document.body);
+}
 </script>
 </html>
