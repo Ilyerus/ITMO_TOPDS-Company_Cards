@@ -1,0 +1,7 @@
+﻿field,pairs,both,missing,equal,different,missing_rate,equal_rate,different_rate
+name,33,33,0,3,30,0.0,0.090909,0.909091
+domain,33,0,33,0,0,1.0,,
+address,33,33,0,27,6,0.0,0.818182,0.181818
+city,33,33,0,33,0,0.0,1.0,0.0
+schedule,33,9,24,0,9,0.727273,0.0,1.0
+services,33,0,33,0,0,1.0,,

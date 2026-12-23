@@ -3,6 +3,8 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
+#include <vector>
 
 struct HttpProbeResult {
     bool attempted = false;
@@ -12,7 +14,8 @@ struct HttpProbeResult {
     std::string transport_error;
     bool is_reachable = false;
     bool content_relevant = false;
-    std::string verdict;  // 403, 404, netwotk error , http error, irr content
+    std::string verdict;
+    std::vector<long> retried_codes;
 };
 
 class HttpUrlChecker {
@@ -23,6 +26,7 @@ public:
     HttpProbeResult CheckUrl(std::string_view url, std::string_view expected_clinic_name);
 
 private:
+    std::unordered_set<std::string> rate_limited_hosts_;
     long timeout_sec_;
     int delay_ms_;
     std::unordered_map<std::string, HttpProbeResult> cache_;
