@@ -29,12 +29,12 @@ int main(int argc, char** argv) {
             RowAuditResult audit;
             audit.card = std::move(card);
             ValidateRecordContours(audit);
-            const auto first = audit.card.url.find_first_not_of(" \t\r\n");
+            const auto first = audit.card.getUrl().find_first_not_of(" \t\r\n");
             if (argc == 4 && first != string::npos) {
-                const auto last = audit.card.url.find_last_not_of(" \t\r\n");
-                const auto url = string_view(audit.card.url).substr(first, last - first + 1);
+                const auto last = audit.card.getUrl().find_last_not_of(" \t\r\n");
+                const auto url = string_view(audit.card.getUrl()).substr(first, last - first + 1);
                 if (!ExtractHostFromUrl(url).empty()) {
-                    auto probe = checker.CheckUrl(url, audit.card.name);
+                    auto probe = checker.CheckUrl(url, audit.card.getName());
                     if (probe.attempted) {
                         audit.http_status = probe.http_code == 0 ? "NO_RESPONSE" : to_string(probe.http_code);
                     }

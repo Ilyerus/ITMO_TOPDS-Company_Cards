@@ -1,6 +1,7 @@
 option(ENABLE_HTTP_CHECK "Enable live HTTP verification via libcurl" ON)
 
 add_executable(quality_audit
+        src/card.cpp
         src/validator.cpp
         src/checker.cpp
         src/main.cpp

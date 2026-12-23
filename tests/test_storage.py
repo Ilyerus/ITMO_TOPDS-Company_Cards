@@ -1,0 +1,125 @@
+import csv
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import pgserver
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
+
+from src.python.database import engine
+from src.python.storage import ERRORS, PARSER, REPORT, export_validator, load_csv, normalize_snapshots, save_results
+
+
+def setUpModule():
+    global database
+    directory = tempfile.TemporaryDirectory(dir=".")
+    unittest.addModuleCleanup(directory.cleanup)
+    server = pgserver.get_server(Path(directory.name).resolve())
+    unittest.addModuleCleanup(server.cleanup)
+    env = patch.dict(os.environ, DATABASE_URL=server.get_uri())
+    env.start()
+    unittest.addModuleCleanup(env.stop)
+    config = Config("alembic.ini")
+    command.upgrade(config, "head")
+    unittest.addModuleCleanup(command.downgrade, config, "base")
+    database = engine()
+    unittest.addModuleCleanup(database.dispose)
+
+
+class StorageTests(unittest.TestCase):
+    def setUp(self):
+        self.db = database.connect()
+        self.addCleanup(self.db.close)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.row = ["site", "Клиника", "a.ru", "ул. А, 1", "Ставрополь",
+                    "9–18", "", "https://a.ru", "2026-01-01"]
+
+    def write(self, name, *rows):
+        path = self.root / name
+        with path.open("w", newline="", encoding="utf-8") as file:
+            csv.writer(file).writerows(rows)
+        return path
+
+    def scalar(self, sql):
+        return self.db.scalar(text(sql))
+
+    def test_parser_and_validator(self):
+        # Use the actual parser's CSV writer without accessing external sites.
+        subprocess.run([sys.executable, "-c", """
+import sys, config
+from storage import CsvStorage
+config.RAW_DIR = config.Path(sys.argv[1])
+CsvStorage('site',['domain','address']).save(dict(zip(config.RECORD_FIELDS,sys.argv[2:])))
+""", str(self.root), *self.row], cwd="src/python/parser", check=True)
+        path = self.root / "cards_site.csv"
+        export_validator(path, self.root / "legacy.csv")
+        report = self.write("quality.csv", REPORT,
+                            [2, "Клиника", "https://a.ru", "WARN", "услуги", "", "", "", ""])
+        self.assertEqual(load_csv(self.db, path, report=report), 1)
+        self.assertEqual(load_csv(self.db, path, report=report), 0)
+        self.assertEqual(self.scalar("SELECT hours FROM latest_cards"), "9–18")
+        self.assertEqual(self.scalar("SELECT severity FROM quality_checks"), "WARN")
+
+    def test_normalize(self):
+        self.row[3] = "ул. Мира, д. 15А, корп. 2"
+        load_csv(self.db, self.write("cards.csv", PARSER, self.row))
+        for _ in range(2):
+            self.assertEqual(normalize_snapshots(self.db), 1)
+        row = self.db.execute(text("""
+            SELECT s.address, n.address FROM card_snapshots s
+            JOIN normalized_cards n ON n.snapshot_id = s.id
+        """)).one()
+        self.assertEqual(tuple(row), (self.row[3], "улица мира 15а корпус 2"))
+
+    def test_history(self):
+        updated = self.row.copy()
+        updated[5], updated[-1] = "10–19", "2026-01-12"
+        branch = self.row.copy()
+        branch[3] = "ул. А, 2"
+        path = self.write("cards.csv", PARSER, updated, self.row, branch, self.row)
+        load_csv(self.db, path)
+        self.assertEqual(self.scalar("SELECT count(*) FROM cards"), 2)
+        self.assertEqual(self.scalar("SELECT count(*) FROM card_snapshots"), 3)
+        self.assertEqual(self.scalar("SELECT hours FROM latest_cards WHERE address='ул. А, 1'"), "10–19")
+
+    def test_errors(self):
+        row = ["2026-01-01T10:00:00", "site", "a.ru", "https://a.ru", "timeout", ""]
+        load_csv(self.db, self.write("errors.csv", ERRORS, row, row))
+        self.assertEqual(self.scalar("SELECT count(*) FROM collection_errors"), 1)
+
+    def test_rollback(self):
+        path = self.write("cards.csv", PARSER, self.row, ["incomplete"])
+        with self.assertRaises(ValueError), self.db.begin_nested():
+            load_csv(self.db, path)
+        self.assertEqual(self.scalar("SELECT count(*) FROM cards"), 0)
+
+    def test_results(self):
+        load_csv(self.db, Path("data/raw/cards.csv"))
+        ids = list(self.db.scalars(text("SELECT id FROM latest_cards ORDER BY id LIMIT 2")))
+        pair = {"snapshots": ids, "reason": "домен", "fields": {"address": "different"},
+                "labels": [{"stage": "final", "label": "другой филиал той же сети",
+                            "reviewer": "test", "rationale": "адреса"}],
+                "prediction": {"label": "неясно", "rationale": "проверить"}}
+        data = {"method": "test", "pairs": [pair],
+                "memberships": [{"snapshot_id": ids[0], "point_id": 1}],
+                "normalized": [{"snapshot_id": ids[0], "name": "центр 7", "domain": None,
+                                "city": "ставрополь", "address": None}],
+                "metrics": {"card_count": 2, "comparisons": 1, "elapsed_ms": 1, "peak_bytes": 100}}
+        run = save_results(self.db, data)
+        self.assertEqual(run, save_results(self.db, data))
+        ids.reverse()
+        save_results(self.db, dict(data, method="second"))
+        self.assertEqual(self.scalar("SELECT count(*) FROM network_links"), 1)
+        self.assertEqual(self.scalar("SELECT count(*) FROM confirmed_point_links"), 0)
+        self.assertEqual(self.scalar("SELECT count(*) FROM pair_predictions"), 2)
+        with self.assertRaises(IntegrityError), self.db.begin_nested():
+            save_results(self.db, dict(data, pairs=[pair, pair]))
