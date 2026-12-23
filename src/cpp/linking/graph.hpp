@@ -15,7 +15,12 @@ public:
         edges.at(b).push_back(a);
     }
 
-    std::vector<size_t> components() const {
+    struct Step {
+        size_t root, current;
+        std::vector<size_t> discovered;
+    };
+
+    std::vector<size_t> components(std::vector<Step>* trace = nullptr) const {
         std::vector<size_t> group(edges.size(), edges.size());
         std::queue<size_t> queue;
         for (size_t start = 0; start < edges.size(); ++start) {
@@ -25,10 +30,12 @@ public:
             while (!queue.empty()) {
                 size_t v = queue.front();
                 queue.pop();
+                if (trace) trace->push_back({start, v, {}});
                 for (size_t u : edges[v]) {
                     if (group[u] != edges.size()) continue;
                     group[u] = start;
                     queue.push(u);
+                    if (trace) trace->back().discovered.push_back(u);
                 }
             }
         }
