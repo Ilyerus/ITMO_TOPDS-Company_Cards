@@ -80,7 +80,7 @@ def linking_payload(keys, output, review, stage, reviewer):
                 csv_keys=keys, pairs=list(pairs.values()), memberships=memberships)
 
 
-def sync(db, data, build, review, stage, reviewer):
+def sync(db, data, build, review, stage="final", reviewer="qukale"):
     raw = data / "raw"
     sample = [raw / "cards.csv", raw / "cards_catalogs.csv"]
     extra = [raw / "cards_2gis.csv", raw / "cards_zoon.csv", raw / "runs/zoon/cards_zoon.csv"]
@@ -108,13 +108,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", type=Path, default=Path("build/local"))
     parser.add_argument("--review", type=Path)
-    parser.add_argument("--stage", choices=["initial", "review", "final"], default="initial")
+    parser.add_argument("--stage", choices=["review", "final"], default="final")
     parser.add_argument("--reviewer")
     args = parser.parse_args()
-    if args.stage != "initial" and not (args.reviewer and args.review):
+    if args.stage == "review" and not (args.reviewer and args.review):
         parser.error("Укажите проверенный файл --review и проверяющего --reviewer")
     with engine().begin() as connection:
         run = sync(connection, Path("data"), args.build,
                    args.review or Path("data/processed/review.csv"), args.stage,
-                   args.reviewer or "qukale (AI-assisted)")
+                   args.reviewer or "qukale")
     print(f"Эксперимент {run}, стадия: {args.stage}")

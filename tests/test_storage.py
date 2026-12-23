@@ -130,7 +130,7 @@ CsvStorage('site',['domain','address']).save(dict(zip(config.RECORD_FIELDS,sys.a
         subprocess.run(["cmake", "-S", "src/cpp", "-B", build,
                         "-DENABLE_HTTP_CHECK=OFF"], check=True, capture_output=True)
         subprocess.run(["cmake", "--build", build], check=True, capture_output=True)
-        args = (self.db, Path("data"), build, Path("data/processed/review.csv"), "initial", "test")
+        args = (self.db, Path("data"), build, Path("data/processed/review.csv"))
         run = sync(*args)
         counts = self.db.execute(text("""
             SELECT (SELECT count(*) FROM card_snapshots),
@@ -144,8 +144,9 @@ CsvStorage('site',['domain','address']).save(dict(zip(config.RECORD_FIELDS,sys.a
         for table, count in zip(("card_snapshots", "quality_checks", "parse_benchmarks",
                                  "parser_runs"), counts):
             self.assertEqual(self.scalar(f"SELECT count(*) FROM {table}"), count)
-        self.assertEqual(self.scalar("SELECT count(*) FROM confirmed_point_links"), 0)
-        self.assertEqual(self.scalar("SELECT count(*) FROM network_links"), 0)
+        self.assertEqual(self.scalar("SELECT count(*) FROM pair_labels WHERE stage <> 'final'"), 0)
+        self.assertGreater(self.scalar("SELECT count(*) FROM confirmed_point_links"), 0)
+        self.assertGreater(self.scalar("SELECT count(*) FROM network_links"), 0)
         self.assertEqual(self.scalar("SELECT count(*) FROM experiment_cards"),
                          self.scalar("SELECT count(*) FROM point_memberships"))
         self.assertGreater(self.scalar("SELECT count(*) FROM linking_results WHERE NOT selected"), 0)
