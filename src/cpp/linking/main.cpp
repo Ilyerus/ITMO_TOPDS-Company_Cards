@@ -6,13 +6,15 @@
 
 using namespace std;
 
-int main() {
+int main(int argc, char** argv) {
+    const bool trace = argc == 2 && string(argv[1]) == "--trace";
+    if (argc > 1 && !trace) return 1;
     size_t count;
     if (!(cin >> count)) return 1;
     string line;
     getline(cin, line);
     vector<Record> cards(count);
-    for (auto& card : cards) {
+    if (!trace) for (auto& card : cards) {
         if (!getline(cin, line)) return 1;
         istringstream row(line);
         getline(row, card.name, '\t');
@@ -26,6 +28,16 @@ int main() {
     while (cin >> a >> b) {
         if (a >= count || b >= count) return 1;
         points.connect(a, b);
+    }
+    if (trace) {
+        vector<Graph::Step> steps;
+        points.components(&steps);
+        for (const auto& step : steps) {
+            cout << step.root << ' ' << step.current;
+            for (auto id : step.discovered) cout << ' ' << id;
+            cout << '\n';
+        }
+        return 0;
     }
     for (auto id : points.components()) cout << id << ' ';
     cout << '\n';

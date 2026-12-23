@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Граф карточек · Ставрополь</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f8;color:#182a42;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1320px;margin:auto;padding:28px}
+header,.row,.controls,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:19px}
+small,.muted{color:#576b83;font-size:13px}
+.tag{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.6px;color:#007466}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.panel,.stats div{border:1px solid #dfe5ec;background:white;border-radius:15px;overflow:hidden}
+.stats div{padding:12px 19px;color:#546980}.stats b{font-size:25px;display:block;color:#182a42}
+#overview{margin-bottom:18px;padding:13px 18px}
+#map{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:5px;margin:12px 0}
+#map button{padding:3px;font-size:12px;color:#40546c}
+#map button.active{background:#e1f4ef;border-color:#08776e}
+#map svg{min-width:0;height:40px}
+.layout{display:grid;grid-template-columns:285px minmax(0,1fr);gap:18px;align-items:start}
+.pad{padding:18px}button,input,select{font:inherit;color:inherit;border:1px solid #ccd7e2;border-radius:8px;padding:8px 12px;background:white}
+button,select,label{cursor:pointer}button:hover:not(:disabled){background:#e8f4f3;color:#065d57}
+button:disabled{opacity:.42;cursor:default}
+input[type=search],select{width:100%;margin-top:10px;font-size:14px}
+input[type=checkbox]{accent-color:#08776e}
+#list{overflow:auto;max-height:620px}
+#list button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;border-top:1px solid #edf1f5;border-radius:0;text-align:left;padding:13px 17px;font-size:14px}
+#list button.active{background:#e1f4ef;box-shadow:inset 4px 0 #008475}
+#list small{display:block;margin-top:3px}
+#list strong{border-radius:8px;background:#f2f5f8;padding:3px 8px}
+.legend{font-size:13px;gap:18px;margin-top:12px}
+.legend span:before{content:"";display:inline-block;width:25px;border-top:3px solid #147c73;margin-right:6px;vertical-align:middle}
+.legend span+span:before{border-top:3px dashed #c67a28}
+.canvas{background:radial-gradient(#dbe4ed 1px, transparent 1px) 0 0/19px 19px,#f9fbfd;border-block:1px solid #e4ebf1;overflow:auto}
+svg{display:block;width:100%;min-width:540px;max-height:410px}
+svg text{font:600 14px system-ui;paint-order:stroke;stroke:#f9fbfd;stroke-width:6px;stroke-linejoin:round;fill:#253c55}
+svg text.id{font:bold 16px system-ui;stroke:none}
+g[role=button]{cursor:pointer}g[role=button]:hover circle,g:focus circle{stroke-width:5}
+.primary{background:#007569;color:white;border-color:#007569}
+.controls{margin:10px 0 14px}.queue{padding:12px 15px;background:#f1f5fa;border-radius:10px}
+#info{border-top:1px solid #e3eaf1}a{color:#007569}
+.card{padding:12px 0;border-bottom:1px solid #eef2f5}
+.card:last-child{border:0}
+#reasons{font-size:14px;margin-top:12px}summary{cursor:pointer;color:#12695f;font-weight:600}
+@media(max-width:850px){main{padding:13px}.layout{grid-template-columns:1fr}#list{max-height:165px}.stats{grid-template-columns:1fr 1fr}.stats div{padding:9px 13px}h1{font-size:25px}}
+</style>
+<main>
+<header><div><div class="tag">Ставрополь · Стоматологии</div><h1>Граф карточек</h1></div>
+<span class="muted" id="experiment"></span></header>
+<div class="stats" id="stats"></div>
+<details class="panel" id="overview">
+<summary>Общий вид графа точек</summary>
+<p class="muted">Каждая вершина — карточка. Линии показывают связи «та же точка». Выберите компоненту для обхода.</p>
+<div id="map"></div></details>
+<div class="layout">
+<aside class="panel">
+<div class="pad"><div class="row"><h2>Компоненты</h2><small id="count"></small></div>
+<input id="query" type="search" placeholder="Название, адрес или ID" aria-label="Поиск карточек">
+<select id="filter" aria-label="Размер компоненты"></select></div>
+<div id="list"></div></aside>
+<section class="panel">
+<div class="pad"><div class="row"><div><h2 id="title"></h2><small id="subtitle"></small></div>
+<label><input id="net" type="checkbox" checked> Показать филиалы</label></div>
+<div class="legend"><span>Та же точка</span><span>Другой филиал</span></div></div>
+<div class="canvas"><svg id="graph" role="group" aria-label="Карточки выбранной точки и связанные филиалы"></svg></div>
+<div class="pad">
+<div class="row"><h2>Обход в ширину · BFS</h2><small id="counter"></small></div>
+<div class="controls"><button id="restart">Сначала</button><button id="back">← Назад</button>
+<button id="next" class="primary">Следующий шаг →</button><button id="finish">До конца</button></div>
+<div class="queue" aria-live="polite"><p id="action"></p><p id="queue"></p></div>
+<p class="muted" style="margin-top:9px">В очередь попадают только карточки той же точки. Нажмите на вершину, чтобы открыть карточку.</p>
+</div>
+<div id="info" class="pad"></div>
+</section></div></main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const cards=new Map(data.cards.map(c=>[c.id,c]));
+const groups=Object.entries(data.steps).map(([id,steps])=>({
+  id:+id,steps,ids:steps.map(s=>s[0]),card:cards.get(+id)
+})).sort((a,b)=>b.ids.length-a.ids.length||a.id-b.id);
+const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const short=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+const source=c=>({legacy:'Исходная выборка',prodoctorov:'ПроДокторов',spravker:'Справкер'}[c.source]||c.source);
+let group=groups[0],step=0,focusId=group.id;
+for(const g of groups){
+  const b=document.createElement('button');
+  b.title=g.card.name+' · '+g.card.address;
+  b.dataset.root=g.id;
+  const pos=new Map(g.ids.map((v,i)=>{
+    const angle=i*2*Math.PI/g.ids.length-Math.PI/2;
+    return [v,g.ids.length===1?[36,20]:g.ids.length===2?[20+32*i,20]:
+      [36+21*Math.cos(angle),21+14*Math.sin(angle)]];
+  }));
+  const edges=data.points.filter(([a])=>pos.has(a)).map(([a,b])=>{
+    const [x,y]=pos.get(a),[u,v]=pos.get(b);
+    return `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="#147c73" stroke-width="2"/>`;
+  });
+  const nodes=[...pos.values()].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="${pos.size===1?'#8193aa':'#08776e'}"/>`);
+  b.innerHTML=`<svg viewBox="0 0 72 40">${edges.join('')}${nodes.join('')}</svg>#${g.id}`;
+  b.onclick=()=>{
+    $('overview').open=false;
+    $('query').value='';$('filter').value='';
+    select(g,g.id);
+    $('list').querySelector('.active').scrollIntoView({block:'nearest'});
+    $('title').scrollIntoView({block:'nearest'});
+  };
+  $('map').append(b);
+}
+$('experiment').textContent=`Эксперимент №${data.run} · PostgreSQL`;
+$('stats').innerHTML=[[cards.size,'Карточек'],[groups.length,'Компонент'],[data.points.length,'Связей одной точки'],[data.branches.length,'Связей филиалов']]
+ .map(([n,s])=>`<div><b>${n}</b>${s}</div>`).join('');
+$('filter').add(new Option('Все размеры',''));
+for(const size of new Set(groups.map(g=>g.ids.length))){
+  $('filter').add(new Option(`Карточек: ${size} · групп: ${groups.filter(g=>g.ids.length===size).length}`,size));
+}
+function list(){
+  const q=$('query').value.toLowerCase().trim(),size=+$('filter').value;
+  const matches=groups.filter(g=>(!size||size===g.ids.length)&&g.ids.some(id=>{
+    const c=cards.get(id);
+    return `${c.name} ${c.address} #${id}`.toLowerCase().includes(q);
+  }));
+  $('count').textContent=`${matches.length} / ${groups.length}`;
+  $('list').replaceChildren();
+  if(!matches.length)$('list').textContent='Нет совпадений';
+  for(const g of matches){
+    const b=document.createElement('button');
+    b.className=g===group?'active':'';
+    b.innerHTML=`<span>${esc(g.card.name)}<small>${esc(g.card.address)}</small></span><strong>${g.ids.length}</strong>`;
+    b.onclick=()=>select(g,g.id);
+    $('list').append(b);
+  }
+}
+function select(g,id){
+  group=g;step=0;focusId=id;list();render();
+}
+function openNode(id){
+  if(group.ids.includes(id)){focusId=id;render();return;}
+  $('query').value='';$('filter').value='';
+  select(groups.find(g=>g.id===cards.get(id).root),id);
+  $('list').querySelector('.active').scrollIntoView({block:'nearest'});
+}
+function render(){
+  const {ids,steps,card}=group;
+  for(const b of $('map').children)b.classList.toggle('active',+b.dataset.root===group.id);
+  const inside=id=>ids.includes(id);
+  const points=data.points.filter(([a])=>inside(a));
+  const branches=data.branches.filter(([a,b])=>inside(a)||inside(b));
+  const outside=[...new Set(branches.map(([a,b])=>inside(a)?b:a))];
+  const neighbors=$('net').checked?outside:[];
+  $('title').textContent=card.name;
+  $('subtitle').textContent=`Компонента #${group.id} · ${card.address} · связей с филиалами: ${branches.length}`;
+  const queue=[group.id],done=new Set();
+  for(const [v,...added] of steps.slice(0,step)){
+    queue.shift();queue.push(...added);done.add(v);
+  }
+  $('counter').textContent=`Шаг ${step} из ${steps.length}`;
+  $('back').disabled=$('restart').disabled=!step;
+  $('next').disabled=$('finish').disabled=step===steps.length;
+  const last=steps[step-1],labels=arr=>arr.map(id=>'#'+id).join(' → ');
+  $('action').textContent=!step?`Старт: добавляем #${group.id} в очередь.`:
+    `Обработана #${last[0]}. `+(last.length>1?`Новые соседи: ${labels(last.slice(1))}.`:'Новых соседей нет.')+
+    (queue.length?'':' Обход компоненты завершён.');
+  $('queue').textContent=`Очередь: ${labels(queue)||'пуста'}  ·  Обработано: ${done.size} из ${steps.length}`;
+  const pos=new Map(),h=Math.max(310,neighbors.length*86,ids.length*75);
+  const cx=neighbors.length?245:400;
+  ids.forEach((v,i)=>{
+    const angle=i*2*Math.PI/ids.length-(ids.length===2?Math.PI:Math.PI/2);
+    pos.set(v,ids.length===1?[cx,h/2]:[cx+132*Math.cos(angle),h/2-10+94*Math.sin(angle)]);
+  });
+  neighbors.forEach((v,i)=>pos.set(v,[570,(i+.5)*h/neighbors.length]));
+  const svg=$('graph');
+  svg.setAttribute('viewBox',`0 0 800 ${h}`);
+  svg.style.maxHeight=`${Math.max(410,h)}px`;
+  function edge([a,b,reason],branch){
+    const [x,y]=pos.get(a),[u,v]=pos.get(b);
+    return `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${branch?'#c67a28':'#147c73'}" stroke-width="${branch?2:3}" stroke-dasharray="${branch?'7 5':'none'}"><title>${esc(reason)}</title></line>`;
+  }
+  let html=($('net').checked?branches.map(e=>edge(e,true)).join(''):'')+points.map(e=>edge(e,false)).join('');
+  for(const [id,[x,y]] of pos){
+    const c=cards.get(id),other=!inside(id);
+    const color=other?'#ac6117':done.has(id)?'#08776e':queue.includes(id)?'#2459c5':'#687f97';
+    const fill=done.has(id)?color:other?'#fff5df':queue.includes(id)?'#e6efff':'white';
+    const status=other?'Филиал':done.has(id)?'Обработана':queue.includes(id)?'В очереди':'Не открыта';
+    html+=`<g transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="Снимок ${id}" data-id="${id}">
+      <title>${esc(c.name+' · '+c.address+' · '+status)}</title>
+      ${focusId===id?`<circle r="33" fill="none" stroke="${color}" opacity=".28" stroke-width="5"/>`:''}
+      <circle r="26" fill="${fill}" stroke="${color}" stroke-width="2.5"/>
+      <text class="id" text-anchor="middle" y="5" style="fill:${done.has(id)?'white':color}">${id}</text>
+      <text x="${other?39:0}" y="${other?-3:49}" text-anchor="${other?'start':'middle'}">${esc(other?short(c.name,21):source(c))}</text>
+      ${other?`<text x="39" y="17" style="font-size:12px">${esc(short(c.address,27))}</text>`:''}</g>`;
+  }
+  svg.innerHTML=html;
+  for(const el of svg.querySelectorAll('g')){
+    el.onclick=()=>openNode(+el.dataset.id);
+    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}};
+  }
+  const c=cards.get(focusId);
+  const link=/^https?:\/\//i.test(c.url)?`<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Открыть источник ↗</a>`:'Без ссылки';
+  $('info').innerHTML=`<div class="row"><b>#${c.id} · ${esc(source(c))}</b>${link}</div>
+    <p>${esc(c.name)} · ${esc(c.address)}</p>
+    <details id="reasons"><summary>Обоснования связей (${points.length+branches.length})</summary>
+    ${[...points,...branches].map(([a,b,r])=>`<div class="card"><b>#${a} ↔ #${b} · ${inside(a)&&inside(b)?'Та же точка':'Другой филиал'}</b><br>${esc(r)}</div>`).join('')}</details>`;
+}
+function go(n){step=n;focusId=n?group.steps[n-1][0]:group.id;render()}
+$('restart').onclick=()=>go(0);
+$('next').onclick=()=>go(step+1);
+$('back').onclick=()=>go(step-1);
+$('finish').onclick=()=>go(group.steps.length);
+$('query').oninput=$('filter').onchange=list;
+$('net').onchange=render;
+list();render();
+</script>
+</html>

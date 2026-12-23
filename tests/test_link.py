@@ -31,6 +31,13 @@ class LinkingTests(unittest.TestCase):
             ["", "", "", ""],
         ])
 
+    def test_bfs_trace(self):
+        # A cycle, a vertex two hops away and an isolated card.
+        trace = subprocess.run([self.binary, "--trace"], input="5\n0 1\n0 2\n1 2\n1 3\n",
+                               text=True, capture_output=True, check=True)
+        self.assertEqual(trace.stdout.splitlines(),
+                         ["0 0 1 2", "0 1 3", "0 2", "0 3", "4 4"])
+
     def test_predictions(self):
         folder = self.root / "first"
         link([self.source], self.binary, folder)

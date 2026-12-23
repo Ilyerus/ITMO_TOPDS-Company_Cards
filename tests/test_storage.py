@@ -15,6 +15,7 @@ from sqlalchemy.exc import IntegrityError
 
 from src.python.database import engine
 from src.python.sync import sync
+from src.python.graph_report import build_report, export
 from src.python.storage import ERRORS, PARSER, REPORT, export_validator, load_csv, normalize_snapshots, save_results
 
 
@@ -152,6 +153,15 @@ CsvStorage('site',['domain','address']).save(dict(zip(config.RECORD_FIELDS,sys.a
         self.assertGreater(self.scalar("SELECT count(*) FROM linking_results WHERE NOT selected"), 0)
         self.assertEqual(self.scalar("SELECT count(prediction) FROM linking_results WHERE NOT selected"), 0)
         self.assertEqual(self.scalar("SELECT count(*) FROM component_stats"), 6)
+        report = build_report(self.db, build / "link_cards", run)
+        self.assertEqual(len(report["steps"]),
+                         self.scalar("SELECT count(DISTINCT point_id) FROM point_memberships"))
+        self.assertEqual(len(report["branches"]), self.scalar("SELECT count(*) FROM network_links"))
+        report["cards"][0]["name"] = "</script><script>unexpected()</script>"
+        export(report, self.root / "graph.html")
+        page = (self.root / "graph.html").read_text(encoding="utf-8")
+        self.assertNotIn("/*DATA*/", page)
+        self.assertNotIn("<script>unexpected()", page)
         self.assertEqual(self.scalar("""
             SELECT count(*) FROM component_stats WHERE missing + matched + different <> total
             OR (missing=total AND match_rate IS NOT NULL)
