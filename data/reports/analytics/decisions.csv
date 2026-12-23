@@ -1,0 +1,151 @@
+﻿left,right,label,prediction,candidate,result,url_a,url_b
+cards.csv:37:33409f954495,cards_catalogs.csv:20:4bd5f1b72509,та же точка,та же точка,True,tp,https://stomatstav.ru/,https://prodoctorov.ru/stavropol/lpu/48981-stomatologicheskaya-poliklinika-imeni-professora-aleksandrova/
+cards.csv:38:5fc560e55806,cards_catalogs.csv:24:f988392397c8,разные организации,,False,tn,http://www.eurodent.clinic/,https://prodoctorov.ru/stavropol/lpu/31076-centr-sovremennoy-stomatologii/
+cards.csv:39:31e68737693d,cards_catalogs.csv:34:104c8645d970,та же точка,та же точка,True,tp,http://www.estedent26.ru/,https://stavropol.spravker.ru/ortodontiya/este-dent-klinika.htm
+cards_catalogs.csv:43:87fd4b4e93a6,cards_catalogs.csv:4:c3dc5e1a88d2,другой филиал той же сети,неясно,True,tn,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/tsentr-7-1.htm,https://prodoctorov.ru/stavropol/lpu/49948-stomatologiya-centr-7-na-botanicheskom/
+cards.csv:5:5101f93feef9,cards.csv:7:6b49a23797ad,другой филиал той же сети,другой филиал той же сети,True,tn,https://www.dentist26.ru/,https://www.dentist26.ru/
+cards.csv:7:6b49a23797ad,cards_catalogs.csv:30:5f21c38542be,неясно,неясно,True,excluded,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/106686-detskaya-stomatologiya-smelyy-chipollino/
+cards.csv:43:ddd5ab7d5146,cards_catalogs.csv:23:455bcdfac016,неясно,неясно,True,excluded,https://afrika-dental.ru/,https://prodoctorov.ru/stavropol/lpu/79381-stomatologiya-afrika-na-serova/
+cards.csv:39:31e68737693d,cards.csv:46:dbfa7c7eded9,разные организации,неясно,True,tn,http://www.estedent26.ru/,https://alfa-dent-medical.ru/
+cards_catalogs.csv:30:5f21c38542be,cards_catalogs.csv:42:02b18639e918,та же точка,та же точка,True,tp,https://prodoctorov.ru/stavropol/lpu/106686-detskaya-stomatologiya-smelyy-chipollino/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/smelyi-chipollino.htm
+cards.csv:33:5968c58b29ee,cards_catalogs.csv:28:44f1e019ae7a,разные организации,неясно,True,tn,https://amfi-dent.ru/o-nas/contact/,https://prodoctorov.ru/stavropol/lpu/31041-prima-dent/
+cards.csv:27:21d6b203e697,cards_catalogs.csv:35:600881bcde07,та же точка,неясно,True,fn,https://www.google.com/maps/place//data=!4m2!3m1!19sChIJNdQ65E6q-UAROVoc5OsyS88,https://stavropol.spravker.ru/ortodontiya/stomatologiya-appoloniya.htm
+cards.csv:7:6b49a23797ad,cards.csv:8:6318411dfe3a,неясно,неясно,True,excluded,https://www.dentist26.ru/,https://dentist26.ru/
+cards_catalogs.csv:32:99c7a3457614,cards_catalogs.csv:36:c0dc0854afee,другой филиал той же сети,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/30958-amfi-dent/,https://stavropol.spravker.ru/ortodontiya/klinika-amfi-dent.htm
+cards.csv:15:df8ede94dd72,cards_catalogs.csv:8:cd08d01cafc4,другой филиал той же сети,неясно,True,tn,https://zoon.ru/stavropol/medical/stomatologicheskaya_klinika_akademiya_ulybok_na_ulitse_mira/,https://prodoctorov.ru/stavropol/lpu/30989-akademiya-ulybok/
+cards_catalogs.csv:19:3f384bdc2301,cards_catalogs.csv:38:ef218d48a3b6,та же точка,та же точка,True,tp,https://prodoctorov.ru/stavropol/lpu/37175-dentario/,https://stavropol.spravker.ru/org/dentario1.htm
+cards.csv:3:9fa12bc4252b,cards_catalogs.csv:6:d0ceb791e322,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/49950-stomatologiya-centr-7-na-vasileva/
+cards.csv:4:da7c1eb771fb,cards_catalogs.csv:3:9dafd6fe811e,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/97034-stomatologiya-centr-7-na-serova/
+cards_catalogs.csv:17:24fc28d52e38,cards_catalogs.csv:44:a8f045451d00,другой филиал той же сети,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/30994-afrika/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/afrika-3.htm
+cards.csv:3:9fa12bc4252b,cards.csv:8:6318411dfe3a,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://dentist26.ru/
+cards.csv:14:ed0a13e23055,cards_catalogs.csv:8:cd08d01cafc4,та же точка,неясно,True,fn,https://www.smiles-academy.ru/,https://prodoctorov.ru/stavropol/lpu/30989-akademiya-ulybok/
+cards.csv:39:31e68737693d,cards_catalogs.csv:36:c0dc0854afee,разные организации,неясно,True,tn,http://www.estedent26.ru/,https://stavropol.spravker.ru/ortodontiya/klinika-amfi-dent.htm
+cards_catalogs.csv:14:e4425ad779a7,cards_catalogs.csv:35:600881bcde07,та же точка,неясно,True,fn,https://prodoctorov.ru/stavropol/lpu/30976-apoloniya/,https://stavropol.spravker.ru/ortodontiya/stomatologiya-appoloniya.htm
+cards.csv:24:e90620cf89a6,cards_catalogs.csv:21:f6bb87e7537f,разные организации,,False,tn,https://2gis.ru/stavropol/firm/8022565117234548,https://prodoctorov.ru/stavropol/lpu/42948-evrodent/
+cards.csv:4:da7c1eb771fb,cards_catalogs.csv:6:d0ceb791e322,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/49950-stomatologiya-centr-7-na-vasileva/
+cards.csv:7:6b49a23797ad,cards_catalogs.csv:42:02b18639e918,неясно,неясно,True,excluded,https://www.dentist26.ru/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/smelyi-chipollino.htm
+cards_catalogs.csv:3:9dafd6fe811e,cards_catalogs.csv:43:87fd4b4e93a6,другой филиал той же сети,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/97034-stomatologiya-centr-7-na-serova/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/tsentr-7-1.htm
+cards.csv:38:5fc560e55806,cards_catalogs.csv:21:f6bb87e7537f,та же точка,та же точка,True,tp,http://www.eurodent.clinic/,https://prodoctorov.ru/stavropol/lpu/42948-evrodent/
+cards.csv:45:98a8484ab0cb,cards_catalogs.csv:26:673d7675a1a1,та же точка,неясно,True,fn,http://stomionclinic.ru/,https://prodoctorov.ru/stavropol/lpu/57522-stomion/
+cards.csv:27:21d6b203e697,cards_catalogs.csv:14:e4425ad779a7,та же точка,та же точка,True,tp,https://www.google.com/maps/place//data=!4m2!3m1!19sChIJNdQ65E6q-UAROVoc5OsyS88,https://prodoctorov.ru/stavropol/lpu/30976-apoloniya/
+cards.csv:2:450532cd849f,cards_catalogs.csv:6:d0ceb791e322,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/49950-stomatologiya-centr-7-na-vasileva/
+cards.csv:2:450532cd849f,cards.csv:8:6318411dfe3a,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://dentist26.ru/
+cards_catalogs.csv:32:99c7a3457614,cards_catalogs.csv:34:104c8645d970,разные организации,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/30958-amfi-dent/,https://stavropol.spravker.ru/ortodontiya/este-dent-klinika.htm
+cards.csv:2:450532cd849f,cards_catalogs.csv:5:2ecff6095e5f,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/69974-stomatologiya-centr-7-na-shpakovskoy/
+cards_catalogs.csv:30:5f21c38542be,cards_catalogs.csv:5:2ecff6095e5f,неясно,неясно,True,excluded,https://prodoctorov.ru/stavropol/lpu/106686-detskaya-stomatologiya-smelyy-chipollino/,https://prodoctorov.ru/stavropol/lpu/69974-stomatologiya-centr-7-na-shpakovskoy/
+cards_catalogs.csv:2:e14f634127dd,cards_catalogs.csv:4:c3dc5e1a88d2,другой филиал той же сети,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/31072-centr-7/,https://prodoctorov.ru/stavropol/lpu/49948-stomatologiya-centr-7-na-botanicheskom/
+cards.csv:4:da7c1eb771fb,cards.csv:6:51f29a78a030,другой филиал той же сети,другой филиал той же сети,True,tn,https://www.dentist26.ru/,http://dentist26.ru/
+cards.csv:3:9fa12bc4252b,cards.csv:7:6b49a23797ad,другой филиал той же сети,другой филиал той же сети,True,tn,https://www.dentist26.ru/,https://www.dentist26.ru/
+cards.csv:11:8daaecfd5ba0,cards_catalogs.csv:22:47eff0932ebc,разные организации,неясно,True,tn,https://prima-dent-med.ru/,https://prodoctorov.ru/stavropol/lpu/39529-este-dent/
+cards.csv:26:1aea4024ae46,cards_catalogs.csv:31:598722768f67,неясно,неясно,True,excluded,https://www.google.com/maps/place//data=!4m2!3m1!19sChIJP_5iqI0A-UAR5nd7wb1ZWZU,https://prodoctorov.ru/stavropol/lpu/44249-estetika/
+cards.csv:17:379325117a1a,cards_catalogs.csv:41:0dc2e1d944f7,та же точка,та же точка,True,tp,https://www.mir-ulibki.com/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/mir-ulybki.htm
+cards.csv:3:9fa12bc4252b,cards_catalogs.csv:5:2ecff6095e5f,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/69974-stomatologiya-centr-7-na-shpakovskoy/
+cards.csv:36:118e2b45aee9,cards_catalogs.csv:38:ef218d48a3b6,та же точка,та же точка,True,tp,https://dentario.ru/,https://stavropol.spravker.ru/org/dentario1.htm
+cards.csv:22:54a8a33cd876,cards.csv:42:044686650d84,разные организации,,False,tn,https://www.google.com/maps/place//data=!4m2!3m1!19sChIJVQVW5DCq-UARwdqZnSp9fJI,http://www.center-st.org/
+cards_catalogs.csv:2:e14f634127dd,cards_catalogs.csv:3:9dafd6fe811e,другой филиал той же сети,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/31072-centr-7/,https://prodoctorov.ru/stavropol/lpu/97034-stomatologiya-centr-7-na-serova/
+cards.csv:9:2e129579f873,cards_catalogs.csv:36:c0dc0854afee,разные организации,,False,tn,https://www.xn---1-6kcig6ejee.xn--p1ai/contact,https://stavropol.spravker.ru/ortodontiya/klinika-amfi-dent.htm
+cards.csv:5:5101f93feef9,cards.csv:8:6318411dfe3a,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://dentist26.ru/
+cards.csv:2:450532cd849f,cards_catalogs.csv:4:c3dc5e1a88d2,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/49948-stomatologiya-centr-7-na-botanicheskom/
+cards.csv:2:450532cd849f,cards.csv:4:da7c1eb771fb,другой филиал той же сети,другой филиал той же сети,True,tn,https://www.dentist26.ru/,https://www.dentist26.ru/
+cards.csv:6:51f29a78a030,cards_catalogs.csv:21:f6bb87e7537f,разные организации,,False,tn,http://dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/42948-evrodent/
+cards_catalogs.csv:34:104c8645d970,cards_catalogs.csv:36:c0dc0854afee,разные организации,неясно,True,tn,https://stavropol.spravker.ru/ortodontiya/este-dent-klinika.htm,https://stavropol.spravker.ru/ortodontiya/klinika-amfi-dent.htm
+cards.csv:4:da7c1eb771fb,cards.csv:7:6b49a23797ad,другой филиал той же сети,другой филиал той же сети,True,tn,https://www.dentist26.ru/,https://www.dentist26.ru/
+cards.csv:16:867473c95d33,cards_catalogs.csv:8:cd08d01cafc4,неясно,неясно,True,excluded,https://братьяулыбайте.рф/,https://prodoctorov.ru/stavropol/lpu/30989-akademiya-ulybok/
+cards.csv:33:5968c58b29ee,cards.csv:39:31e68737693d,разные организации,неясно,True,tn,https://amfi-dent.ru/o-nas/contact/,http://www.estedent26.ru/
+cards_catalogs.csv:12:82d47c98a7bc,cards_catalogs.csv:40:64e9701ca7f3,та же точка,та же точка,True,tp,https://prodoctorov.ru/stavropol/lpu/86323-maestro/,https://stavropol.spravker.ru/org/maestro1.htm
+cards.csv:43:ddd5ab7d5146,cards_catalogs.csv:17:24fc28d52e38,другой филиал той же сети,неясно,True,tn,https://afrika-dental.ru/,https://prodoctorov.ru/stavropol/lpu/30994-afrika/
+cards_catalogs.csv:28:44f1e019ae7a,cards_catalogs.csv:32:99c7a3457614,разные организации,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/31041-prima-dent/,https://prodoctorov.ru/stavropol/lpu/30958-amfi-dent/
+cards.csv:2:450532cd849f,cards_catalogs.csv:3:9dafd6fe811e,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/97034-stomatologiya-centr-7-na-serova/
+cards.csv:31:0d39dbc3053a,cards_catalogs.csv:15:4fb06ac70192,та же точка,та же точка,True,tp,https://хорошая-стоматология.рф/implantology,https://prodoctorov.ru/stavropol/lpu/61087-horoshaya-stomatologiya/
+cards.csv:4:da7c1eb771fb,cards_catalogs.csv:4:c3dc5e1a88d2,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/49948-stomatologiya-centr-7-na-botanicheskom/
+cards.csv:46:dbfa7c7eded9,cards_catalogs.csv:34:104c8645d970,разные организации,неясно,True,tn,https://alfa-dent-medical.ru/,https://stavropol.spravker.ru/ortodontiya/este-dent-klinika.htm
+cards.csv:21:dc361c3a3465,cards_catalogs.csv:33:faa41d9be500,та же точка,та же точка,True,tp,http://www.dinastiyastom.ru/,https://stavropol.spravker.ru/ortodontiya/stomatologiya-dinastiya.htm
+cards_catalogs.csv:17:24fc28d52e38,cards_catalogs.csv:23:455bcdfac016,другой филиал той же сети,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/30994-afrika/,https://prodoctorov.ru/stavropol/lpu/79381-stomatologiya-afrika-na-serova/
+cards.csv:33:5968c58b29ee,cards.csv:46:dbfa7c7eded9,разные организации,неясно,True,tn,https://amfi-dent.ru/o-nas/contact/,https://alfa-dent-medical.ru/
+cards.csv:42:044686650d84,cards_catalogs.csv:24:f988392397c8,та же точка,та же точка,True,tp,http://www.center-st.org/,https://prodoctorov.ru/stavropol/lpu/31076-centr-sovremennoy-stomatologii/
+cards.csv:10:e4b3ae2cd5a6,cards.csv:9:2e129579f873,разные организации,неясно,True,tn,https://mbuzgdsp.ru/,https://www.xn---1-6kcig6ejee.xn--p1ai/contact
+cards.csv:32:bba2c4189e3c,cards.csv:5:5101f93feef9,разные организации,,False,tn,http://dl26.ru/,https://www.dentist26.ru/
+cards.csv:7:6b49a23797ad,cards_catalogs.csv:43:87fd4b4e93a6,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/tsentr-7-1.htm
+cards_catalogs.csv:42:02b18639e918,cards_catalogs.csv:5:2ecff6095e5f,неясно,неясно,True,excluded,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/smelyi-chipollino.htm,https://prodoctorov.ru/stavropol/lpu/69974-stomatologiya-centr-7-na-shpakovskoy/
+cards.csv:3:9fa12bc4252b,cards_catalogs.csv:43:87fd4b4e93a6,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/tsentr-7-1.htm
+cards.csv:7:6b49a23797ad,cards_catalogs.csv:4:c3dc5e1a88d2,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/49948-stomatologiya-centr-7-na-botanicheskom/
+cards.csv:8:6318411dfe3a,cards_catalogs.csv:42:02b18639e918,та же точка,та же точка,True,tp,https://dentist26.ru/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/smelyi-chipollino.htm
+cards.csv:31:0d39dbc3053a,cards_catalogs.csv:12:82d47c98a7bc,разные организации,,False,tn,https://хорошая-стоматология.рф/implantology,https://prodoctorov.ru/stavropol/lpu/86323-maestro/
+cards_catalogs.csv:35:600881bcde07,cards_catalogs.csv:41:0dc2e1d944f7,разные организации,,False,tn,https://stavropol.spravker.ru/ortodontiya/stomatologiya-appoloniya.htm,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/mir-ulybki.htm
+cards.csv:42:044686650d84,cards_catalogs.csv:39:4fce35391661,разные организации,,False,tn,http://www.center-st.org/,https://stavropol.spravker.ru/org/stomatologiya15.htm
+cards.csv:11:8daaecfd5ba0,cards.csv:39:31e68737693d,разные организации,неясно,True,tn,https://prima-dent-med.ru/,http://www.estedent26.ru/
+cards.csv:48:77aab0ab425a,cards_catalogs.csv:27:d549ee516660,неясно,неясно,True,excluded,http://domstom-st.ru/,https://prodoctorov.ru/stavropol/lpu/31018-dom-stomatologii/
+cards.csv:22:54a8a33cd876,cards_catalogs.csv:6:d0ceb791e322,разные организации,,False,tn,https://www.google.com/maps/place//data=!4m2!3m1!19sChIJVQVW5DCq-UARwdqZnSp9fJI,https://prodoctorov.ru/stavropol/lpu/49950-stomatologiya-centr-7-na-vasileva/
+cards.csv:5:5101f93feef9,cards_catalogs.csv:5:2ecff6095e5f,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/69974-stomatologiya-centr-7-na-shpakovskoy/
+cards.csv:7:6b49a23797ad,cards_catalogs.csv:6:d0ceb791e322,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/49950-stomatologiya-centr-7-na-vasileva/
+cards.csv:11:8daaecfd5ba0,cards_catalogs.csv:34:104c8645d970,разные организации,неясно,True,tn,https://prima-dent-med.ru/,https://stavropol.spravker.ru/ortodontiya/este-dent-klinika.htm
+cards.csv:43:ddd5ab7d5146,cards_catalogs.csv:44:a8f045451d00,та же точка,неясно,True,fn,https://afrika-dental.ru/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/afrika-3.htm
+cards.csv:6:51f29a78a030,cards_catalogs.csv:4:c3dc5e1a88d2,другой филиал той же сети,неясно,True,tn,http://dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/49948-stomatologiya-centr-7-na-botanicheskom/
+cards.csv:6:51f29a78a030,cards_catalogs.csv:6:d0ceb791e322,та же точка,та же точка,True,tp,http://dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/49950-stomatologiya-centr-7-na-vasileva/
+cards.csv:36:118e2b45aee9,cards_catalogs.csv:19:3f384bdc2301,та же точка,та же точка,True,tp,https://dentario.ru/,https://prodoctorov.ru/stavropol/lpu/37175-dentario/
+cards.csv:11:8daaecfd5ba0,cards_catalogs.csv:36:c0dc0854afee,разные организации,неясно,True,tn,https://prima-dent-med.ru/,https://stavropol.spravker.ru/ortodontiya/klinika-amfi-dent.htm
+cards.csv:11:8daaecfd5ba0,cards_catalogs.csv:28:44f1e019ae7a,та же точка,та же точка,True,tp,https://prima-dent-med.ru/,https://prodoctorov.ru/stavropol/lpu/31041-prima-dent/
+cards.csv:3:9fa12bc4252b,cards.csv:6:51f29a78a030,другой филиал той же сети,другой филиал той же сети,True,tn,https://www.dentist26.ru/,http://dentist26.ru/
+cards_catalogs.csv:12:82d47c98a7bc,cards_catalogs.csv:34:104c8645d970,разные организации,,False,tn,https://prodoctorov.ru/stavropol/lpu/86323-maestro/,https://stavropol.spravker.ru/ortodontiya/este-dent-klinika.htm
+cards.csv:39:31e68737693d,cards_catalogs.csv:32:99c7a3457614,разные организации,неясно,True,tn,http://www.estedent26.ru/,https://prodoctorov.ru/stavropol/lpu/30958-amfi-dent/
+cards_catalogs.csv:2:e14f634127dd,cards_catalogs.csv:6:d0ceb791e322,другой филиал той же сети,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/31072-centr-7/,https://prodoctorov.ru/stavropol/lpu/49950-stomatologiya-centr-7-na-vasileva/
+cards_catalogs.csv:2:e14f634127dd,cards_catalogs.csv:5:2ecff6095e5f,другой филиал той же сети,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/31072-centr-7/,https://prodoctorov.ru/stavropol/lpu/69974-stomatologiya-centr-7-na-shpakovskoy/
+cards.csv:24:e90620cf89a6,cards_catalogs.csv:13:1c18de4f13cb,та же точка,та же точка,True,tp,https://2gis.ru/stavropol/firm/8022565117234548,https://prodoctorov.ru/stavropol/lpu/31015-dobraya-stomatologiya/
+cards_catalogs.csv:23:455bcdfac016,cards_catalogs.csv:44:a8f045451d00,неясно,неясно,True,excluded,https://prodoctorov.ru/stavropol/lpu/79381-stomatologiya-afrika-na-serova/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/afrika-3.htm
+cards_catalogs.csv:37:d250e930009b,cards_catalogs.csv:39:4fce35391661,другой филиал той же сети,неясно,True,tn,https://stavropol.spravker.ru/org/klinika-rekonstruktivnoj-stomatologii.htm,https://stavropol.spravker.ru/org/stomatologiya15.htm
+cards_catalogs.csv:22:47eff0932ebc,cards_catalogs.csv:28:44f1e019ae7a,разные организации,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/39529-este-dent/,https://prodoctorov.ru/stavropol/lpu/31041-prima-dent/
+cards.csv:14:ed0a13e23055,cards.csv:16:867473c95d33,неясно,разные организации,True,excluded,https://www.smiles-academy.ru/,https://братьяулыбайте.рф/
+cards.csv:7:6b49a23797ad,cards_catalogs.csv:2:e14f634127dd,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/31072-centr-7/
+cards.csv:8:6318411dfe3a,cards_catalogs.csv:5:2ecff6095e5f,неясно,неясно,True,excluded,https://dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/69974-stomatologiya-centr-7-na-shpakovskoy/
+cards.csv:2:450532cd849f,cards.csv:7:6b49a23797ad,другой филиал той же сети,другой филиал той же сети,True,tn,https://www.dentist26.ru/,https://www.dentist26.ru/
+cards.csv:36:118e2b45aee9,cards.csv:50:d6a6aa64f407,разные организации,,False,tn,https://dentario.ru/,https://2gis.ru/stavropol/firm/70000001115962182
+cards.csv:33:5968c58b29ee,cards_catalogs.csv:34:104c8645d970,разные организации,неясно,True,tn,https://amfi-dent.ru/o-nas/contact/,https://stavropol.spravker.ru/ortodontiya/este-dent-klinika.htm
+cards_catalogs.csv:3:9dafd6fe811e,cards_catalogs.csv:6:d0ceb791e322,другой филиал той же сети,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/97034-stomatologiya-centr-7-na-serova/,https://prodoctorov.ru/stavropol/lpu/49950-stomatologiya-centr-7-na-vasileva/
+cards.csv:34:6423c462a47c,cards_catalogs.csv:36:c0dc0854afee,та же точка,неясно,True,fn,https://www.amfi-dent.ru/,https://stavropol.spravker.ru/ortodontiya/klinika-amfi-dent.htm
+cards_catalogs.csv:43:87fd4b4e93a6,cards_catalogs.csv:6:d0ceb791e322,другой филиал той же сети,неясно,True,tn,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/tsentr-7-1.htm,https://prodoctorov.ru/stavropol/lpu/49950-stomatologiya-centr-7-na-vasileva/
+cards.csv:10:e4b3ae2cd5a6,cards_catalogs.csv:29:f39ad6760522,та же точка,неясно,True,fn,https://mbuzgdsp.ru/,https://prodoctorov.ru/stavropol/lpu/12617-detskaya-stomatologicheskaya-poliklinika/
+cards_catalogs.csv:11:7a763b80f8d4,cards_catalogs.csv:39:4fce35391661,другой филиал той же сети,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/69860-stomatologiya-rekonmed-na-tuhachevskogo-ranee-klinika-rekonstruktivnoy-stomatologii/,https://stavropol.spravker.ru/org/stomatologiya15.htm
+cards.csv:17:379325117a1a,cards_catalogs.csv:10:f02f2dd1eefe,та же точка,неясно,True,fn,https://www.mir-ulibki.com/,https://prodoctorov.ru/stavropol/lpu/40271-mir-ulybki/
+cards.csv:35:9fad2f275117,cards_catalogs.csv:18:7f535c6d090d,та же точка,та же точка,True,tp,http://www.dentora.ru/,https://prodoctorov.ru/stavropol/lpu/84137-dentora/
+cards.csv:4:da7c1eb771fb,cards.csv:8:6318411dfe3a,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://dentist26.ru/
+cards_catalogs.csv:5:2ecff6095e5f,cards_catalogs.csv:6:d0ceb791e322,другой филиал той же сети,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/69974-stomatologiya-centr-7-na-shpakovskoy/,https://prodoctorov.ru/stavropol/lpu/49950-stomatologiya-centr-7-na-vasileva/
+cards.csv:49:e069d859a30a,cards_catalogs.csv:32:99c7a3457614,разные организации,,False,tn,,https://prodoctorov.ru/stavropol/lpu/30958-amfi-dent/
+cards.csv:4:da7c1eb771fb,cards_catalogs.csv:2:e14f634127dd,та же точка,та же точка,True,tp,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/31072-centr-7/
+cards.csv:22:54a8a33cd876,cards.csv:9:2e129579f873,разные организации,неясно,True,tn,https://www.google.com/maps/place//data=!4m2!3m1!19sChIJVQVW5DCq-UARwdqZnSp9fJI,https://www.xn---1-6kcig6ejee.xn--p1ai/contact
+cards_catalogs.csv:2:e14f634127dd,cards_catalogs.csv:43:87fd4b4e93a6,другой филиал той же сети,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/31072-centr-7/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/tsentr-7-1.htm
+cards.csv:43:ddd5ab7d5146,cards.csv:44:f1a35e2f1c6a,другой филиал той же сети,другой филиал той же сети,True,tn,https://afrika-dental.ru/,http://afrika-dental.ru/
+cards.csv:4:da7c1eb771fb,cards.csv:5:5101f93feef9,другой филиал той же сети,другой филиал той же сети,True,tn,https://www.dentist26.ru/,https://www.dentist26.ru/
+cards.csv:15:df8ede94dd72,cards.csv:19:1107738523f1,разные организации,,False,tn,https://zoon.ru/stavropol/medical/stomatologicheskaya_klinika_akademiya_ulybok_na_ulitse_mira/,https://rekonstom.ru/
+cards.csv:20:02eff8539876,cards_catalogs.csv:40:64e9701ca7f3,та же точка,та же точка,True,tp,https://www.google.com/maps/place//data=!4m2!3m1!19sChIJX35O4h2r-UARkBcWxTkdlNk,https://stavropol.spravker.ru/org/maestro1.htm
+cards_catalogs.csv:3:9dafd6fe811e,cards_catalogs.csv:4:c3dc5e1a88d2,другой филиал той же сети,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/97034-stomatologiya-centr-7-na-serova/,https://prodoctorov.ru/stavropol/lpu/49948-stomatologiya-centr-7-na-botanicheskom/
+cards.csv:43:ddd5ab7d5146,cards.csv:4:da7c1eb771fb,разные организации,,False,tn,https://afrika-dental.ru/,https://www.dentist26.ru/
+cards_catalogs.csv:26:673d7675a1a1,cards_catalogs.csv:4:c3dc5e1a88d2,разные организации,,False,tn,https://prodoctorov.ru/stavropol/lpu/57522-stomion/,https://prodoctorov.ru/stavropol/lpu/49948-stomatologiya-centr-7-na-botanicheskom/
+cards.csv:33:5968c58b29ee,cards_catalogs.csv:22:47eff0932ebc,разные организации,неясно,True,tn,https://amfi-dent.ru/o-nas/contact/,https://prodoctorov.ru/stavropol/lpu/39529-este-dent/
+cards.csv:27:21d6b203e697,cards_catalogs.csv:11:7a763b80f8d4,разные организации,,False,tn,https://www.google.com/maps/place//data=!4m2!3m1!19sChIJNdQ65E6q-UAROVoc5OsyS88,https://prodoctorov.ru/stavropol/lpu/69860-stomatologiya-rekonmed-na-tuhachevskogo-ranee-klinika-rekonstruktivnoy-stomatologii/
+cards.csv:46:dbfa7c7eded9,cards_catalogs.csv:36:c0dc0854afee,разные организации,неясно,True,tn,https://alfa-dent-medical.ru/,https://stavropol.spravker.ru/ortodontiya/klinika-amfi-dent.htm
+cards_catalogs.csv:4:c3dc5e1a88d2,cards_catalogs.csv:6:d0ceb791e322,другой филиал той же сети,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/49948-stomatologiya-centr-7-na-botanicheskom/,https://prodoctorov.ru/stavropol/lpu/49950-stomatologiya-centr-7-na-vasileva/
+cards.csv:9:2e129579f873,cards_catalogs.csv:7:5be1c1da70ee,та же точка,неясно,True,fn,https://www.xn---1-6kcig6ejee.xn--p1ai/contact,https://prodoctorov.ru/stavropol/lpu/20856-gorodskaya-stomatologicheskaya-poliklinika-1/
+cards.csv:44:f1a35e2f1c6a,cards_catalogs.csv:17:24fc28d52e38,та же точка,та же точка,True,tp,http://afrika-dental.ru/,https://prodoctorov.ru/stavropol/lpu/30994-afrika/
+cards.csv:2:450532cd849f,cards_catalogs.csv:43:87fd4b4e93a6,та же точка,неясно,True,fn,https://www.dentist26.ru/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/tsentr-7-1.htm
+cards.csv:5:5101f93feef9,cards_catalogs.csv:43:87fd4b4e93a6,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/tsentr-7-1.htm
+cards.csv:25:89dee04b99d8,cards_catalogs.csv:31:598722768f67,та же точка,неясно,True,fn,https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ3fcvO6yr-UARX1i-0kNEGOw,https://prodoctorov.ru/stavropol/lpu/44249-estetika/
+cards.csv:5:5101f93feef9,cards_catalogs.csv:3:9dafd6fe811e,та же точка,та же точка,True,tp,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/97034-stomatologiya-centr-7-na-serova/
+cards.csv:7:6b49a23797ad,cards_catalogs.csv:19:3f384bdc2301,разные организации,,False,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/37175-dentario/
+cards.csv:6:51f29a78a030,cards_catalogs.csv:3:9dafd6fe811e,другой филиал той же сети,неясно,True,tn,http://dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/97034-stomatologiya-centr-7-na-serova/
+cards.csv:5:5101f93feef9,cards_catalogs.csv:6:d0ceb791e322,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/49950-stomatologiya-centr-7-na-vasileva/
+cards_catalogs.csv:43:87fd4b4e93a6,cards_catalogs.csv:5:2ecff6095e5f,другой филиал той же сети,неясно,True,tn,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/tsentr-7-1.htm,https://prodoctorov.ru/stavropol/lpu/69974-stomatologiya-centr-7-na-shpakovskoy/
+cards.csv:44:f1a35e2f1c6a,cards_catalogs.csv:44:a8f045451d00,другой филиал той же сети,неясно,True,tn,http://afrika-dental.ru/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/afrika-3.htm
+cards.csv:4:da7c1eb771fb,cards_catalogs.csv:43:87fd4b4e93a6,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://stavropol.spravker.ru/stomatologicheskie-kliniki-i-tsentryi/tsentr-7-1.htm
+cards.csv:44:f1a35e2f1c6a,cards_catalogs.csv:23:455bcdfac016,другой филиал той же сети,неясно,True,tn,http://afrika-dental.ru/,https://prodoctorov.ru/stavropol/lpu/79381-stomatologiya-afrika-na-serova/
+cards_catalogs.csv:28:44f1e019ae7a,cards_catalogs.csv:34:104c8645d970,разные организации,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/31041-prima-dent/,https://stavropol.spravker.ru/ortodontiya/este-dent-klinika.htm
+cards.csv:30:937ea57c6e04,cards_catalogs.csv:16:3ec499821a96,разные организации,неясно,True,tn,http://vitadent-stv.ru/,https://prodoctorov.ru/stavropol/lpu/12823-kvintess-kraevaya-stomatologicheskaya-poliklinika/
+cards.csv:11:8daaecfd5ba0,cards.csv:33:5968c58b29ee,разные организации,неясно,True,tn,https://prima-dent-med.ru/,https://amfi-dent.ru/o-nas/contact/
+cards.csv:11:8daaecfd5ba0,cards_catalogs.csv:32:99c7a3457614,разные организации,неясно,True,tn,https://prima-dent-med.ru/,https://prodoctorov.ru/stavropol/lpu/30958-amfi-dent/
+cards.csv:6:51f29a78a030,cards_catalogs.csv:5:2ecff6095e5f,другой филиал той же сети,неясно,True,tn,http://dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/69974-stomatologiya-centr-7-na-shpakovskoy/
+cards_catalogs.csv:22:47eff0932ebc,cards_catalogs.csv:32:99c7a3457614,разные организации,неясно,True,tn,https://prodoctorov.ru/stavropol/lpu/39529-este-dent/,https://prodoctorov.ru/stavropol/lpu/30958-amfi-dent/
+cards.csv:46:dbfa7c7eded9,cards_catalogs.csv:22:47eff0932ebc,разные организации,неясно,True,tn,https://alfa-dent-medical.ru/,https://prodoctorov.ru/stavropol/lpu/39529-este-dent/
+cards.csv:3:9fa12bc4252b,cards.csv:4:da7c1eb771fb,другой филиал той же сети,другой филиал той же сети,True,tn,https://www.dentist26.ru/,https://www.dentist26.ru/
+cards.csv:10:e4b3ae2cd5a6,cards.csv:32:bba2c4189e3c,разные организации,,False,tn,https://mbuzgdsp.ru/,http://dl26.ru/
+cards.csv:25:89dee04b99d8,cards.csv:26:1aea4024ae46,неясно,неясно,True,excluded,https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ3fcvO6yr-UARX1i-0kNEGOw,https://www.google.com/maps/place//data=!4m2!3m1!19sChIJP_5iqI0A-UAR5nd7wb1ZWZU
+cards.csv:2:450532cd849f,cards_catalogs.csv:2:e14f634127dd,другой филиал той же сети,неясно,True,tn,https://www.dentist26.ru/,https://prodoctorov.ru/stavropol/lpu/31072-centr-7/
+cards.csv:36:118e2b45aee9,cards_catalogs.csv:3:9dafd6fe811e,разные организации,,False,tn,https://dentario.ru/,https://prodoctorov.ru/stavropol/lpu/97034-stomatologiya-centr-7-na-serova/
