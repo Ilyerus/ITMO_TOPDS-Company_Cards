@@ -4760,12 +4760,12 @@
   "sources": [
     {
       "source": "2gis",
-      "records": 1016,
-      "distinct_urls": 1016,
+      "records": 1835,
+      "distinct_urls": 1835,
       "repeated_urls": 0,
       "missing_urls": 0,
       "usable_domains": 0,
-      "fill_rate": 0.868848
+      "fill_rate": 0.870368
     },
     {
       "source": "legacy",
@@ -4808,8 +4808,8 @@
     {
       "source": "2gis",
       "field": "name",
-      "records": 1016,
-      "filled": 1016,
+      "records": 1835,
+      "filled": 1835,
       "missing": 0,
       "fill_rate": 1.0,
       "cross_both": 0,
@@ -4819,9 +4819,9 @@
     {
       "source": "2gis",
       "field": "domain",
-      "records": 1016,
+      "records": 1835,
       "filled": 0,
-      "missing": 1016,
+      "missing": 1835,
       "fill_rate": 0.0,
       "cross_both": 0,
       "cross_different": 0,
@@ -4830,10 +4830,10 @@
     {
       "source": "2gis",
       "field": "address",
-      "records": 1016,
-      "filled": 1014,
+      "records": 1835,
+      "filled": 1833,
       "missing": 2,
-      "fill_rate": 0.998031,
+      "fill_rate": 0.99891,
       "cross_both": 0,
       "cross_different": 0,
       "cross_diff_rate": null
@@ -4841,10 +4841,10 @@
     {
       "source": "2gis",
       "field": "city",
-      "records": 1016,
-      "filled": 974,
-      "missing": 42,
-      "fill_rate": 0.958661,
+      "records": 1835,
+      "filled": 1778,
+      "missing": 57,
+      "fill_rate": 0.968937,
       "cross_both": 0,
       "cross_different": 0,
       "cross_diff_rate": null
@@ -4852,10 +4852,10 @@
     {
       "source": "2gis",
       "field": "schedule",
-      "records": 1016,
-      "filled": 1010,
-      "missing": 6,
-      "fill_rate": 0.994094,
+      "records": 1835,
+      "filled": 1827,
+      "missing": 8,
+      "fill_rate": 0.99564,
       "cross_both": 0,
       "cross_different": 0,
       "cross_diff_rate": null
@@ -4863,10 +4863,10 @@
     {
       "source": "2gis",
       "field": "services",
-      "records": 1016,
-      "filled": 1016,
-      "missing": 0,
-      "fill_rate": 1.0,
+      "records": 1835,
+      "filled": 1834,
+      "missing": 1,
+      "fill_rate": 0.999455,
       "cross_both": 0,
       "cross_different": 0,
       "cross_diff_rate": null
@@ -4874,8 +4874,8 @@
     {
       "source": "2gis",
       "field": "url",
-      "records": 1016,
-      "filled": 1016,
+      "records": 1835,
+      "filled": 1835,
       "missing": 0,
       "fill_rate": 1.0,
       "cross_both": 0,
@@ -4885,8 +4885,8 @@
     {
       "source": "2gis",
       "field": "collected_at",
-      "records": 1016,
-      "filled": 1016,
+      "records": 1835,
+      "filled": 1835,
       "missing": 0,
       "fill_rate": 1.0,
       "cross_both": 0,
