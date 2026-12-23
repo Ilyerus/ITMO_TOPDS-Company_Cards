@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.normalize import normalize_address, normalize_csv, normalize_domain, normalize_name
+from src.python.normalize import normalize_address, normalize_csv, normalize_domain, normalize_name
 
 
 class NormalizeTests(unittest.TestCase):

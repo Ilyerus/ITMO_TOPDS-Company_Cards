@@ -8,8 +8,8 @@ from pathlib import Path
 
 from sqlalchemy import text
 
-from src.database import engine
-from src.normalize import normalize_card
+from src.python.database import engine
+from src.python.normalize import normalize_card
 
 
 LEGACY = ("название", "собственный домен", "адрес точки", "город", "график",

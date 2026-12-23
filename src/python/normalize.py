@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
-CATALOGS = ("2gis.ru", "zoon.ru", "zoon.com", "yandex.ru", "ya.ru", "yandex.com",
+CATALOGS = ("spravker.ru", "2gis.ru", "zoon.ru", "zoon.com", "yandex.ru", "ya.ru", "yandex.com",
             "google.com", "google.ru", "vk.com", "t.me", "prodoctorov.ru")
 FIELDS = ("name", "domain", "address", "city")
 LEGACY = ("название", "собственный домен", "адрес точки", "город")
@@ -71,6 +71,8 @@ def normalize_address(value, city=""):
     address = re.sub(r"(?<![а-яa-z])(?:корпус|корп|к) *(?=\d)", " корпус ", address)
     address = re.sub(r"\b(?:стр|строение) *(?=\d)", "строение ", address)
     address = re.sub(r"(\d) ([а-яa-z])\b", r"\1\2", address)
+    address = re.sub(r"(\d)-([а-я])\b", r"\1\2", address)
+    address = re.sub(r"^(.+?) (улица|переулок|проспект) (?=\d)", r"\2 \1 ", address)
     return clean(address)
 
 

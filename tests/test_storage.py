@@ -13,8 +13,8 @@ from alembic.config import Config
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
-from src.database import engine
-from src.storage import ERRORS, PARSER, REPORT, export_validator, load_csv, normalize_snapshots, save_results
+from src.python.database import engine
+from src.python.storage import ERRORS, PARSER, REPORT, export_validator, load_csv, normalize_snapshots, save_results
 
 
 def setUpModule():
@@ -59,7 +59,7 @@ import sys, config
 from storage import CsvStorage
 config.RAW_DIR = config.Path(sys.argv[1])
 CsvStorage('site',['domain','address']).save(dict(zip(config.RECORD_FIELDS,sys.argv[2:])))
-""", str(self.root), *self.row], cwd="src/parser", check=True)
+""", str(self.root), *self.row], cwd="src/python/parser", check=True)
         path = self.root / "cards_site.csv"
         export_validator(path, self.root / "legacy.csv")
         report = self.write("quality.csv", REPORT,

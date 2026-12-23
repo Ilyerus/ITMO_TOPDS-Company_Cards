@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 RAW_DIR = Path(os.environ.get("CARDS_RAW_DIR", PROJECT_ROOT / "data" / "raw"))
 HTML_DIR = RAW_DIR / "html"
 ERRORS_CSV = RAW_DIR / "errors.csv"
@@ -58,6 +58,6 @@ CATALOG_SITE_MARKERS = {
     "© zoon": "zoon",
 }
 CATALOG_DOMAINS_CSV = RAW_DIR / "catalog_domains.csv"
-MANUAL_DOMAINS_TXT = PROJECT_ROOT / "data" / "manual_domains.txt"
+MANUAL_DOMAINS_TXT = PROJECT_ROOT / "data" / "raw" / "manual_domains.txt"
 
 RECORD_FIELDS = ["source", "name", "domain", "address", "city", "schedule", "services", "url", "collected_at"]

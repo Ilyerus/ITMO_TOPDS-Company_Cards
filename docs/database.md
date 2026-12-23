@@ -1,7 +1,7 @@
 # Карточки компаний — хранилище PostgreSQL
 
 Ветка `emptmech` объединяет валидатор из `matvet` и парсер из `qukale`.
-Модуль хранения: [`src/storage.py`](../src/storage.py). Сбор данных: [инструкция парсера](parser.md).
+Модуль хранения: [`src/python/storage.py`](../src/python/storage.py). Сбор данных: [инструкция парсера](parser.md).
 
 ## Запуск
 
@@ -15,8 +15,8 @@ read -s POSTGRES_PASSWORD
 export POSTGRES_PASSWORD
 docker compose up -d --wait db
 alembic upgrade head
-python -m src.storage import data/raw/cards.csv
-python -m src.storage stats
+python -m src.python.storage import data/raw/cards.csv
+python -m src.python.storage stats
 ```
 
 На шаге `read` введите пароль для локальной БД и нажмите Enter. В каждой новой
@@ -29,8 +29,8 @@ python -m src.storage stats
 ## Загрузка данных
 
 ```bash
-python -m src.storage import data/raw/cards_*.csv
-python -m src.storage import data/raw/errors.csv
+python -m src.python.storage import data/raw/cards_*.csv
+python -m src.python.storage import data/raw/errors.csv
 ```
 
 Выполняйте команды для существующих файлов. `cards.csv` с русскими заголовками
@@ -45,8 +45,8 @@ python -m src.storage import data/raw/errors.csv
 не пропустил старые адреса и не использовал прежний HTML-кеш:
 
 ```bash
-CARDS_RAW_DIR=data/recheck python src/parser/run.py --source all --pages 1
-python -m src.storage import data/recheck/cards_*.csv
+CARDS_RAW_DIR=data/recheck python src/python/parser/run.py --source all --pages 1
+python -m src.python.storage import data/recheck/cards_*.csv
 ```
 
 ### Проверки C++
@@ -56,9 +56,9 @@ python -m src.storage import data/recheck/cards_*.csv
 файлы. В примере `quality_audit` — путь к собранному исполняемому файлу.
 
 ```bash
-python -m src.storage validator-csv data/raw/cards_zoon.csv audit_input.csv
+python -m src.python.storage validator-csv data/raw/cards_zoon.csv audit_input.csv
 quality_audit audit_input.csv reports
-python -m src.storage import data/raw/cards_zoon.csv --report reports/quality_report.csv
+python -m src.python.storage import data/raw/cards_zoon.csv --report reports/quality_report.csv
 ```
 
 Код выхода 1 у валидатора возможен при замечаниях уровня FAIL. Проверьте,
@@ -70,13 +70,13 @@ python -m src.storage import data/raw/cards_zoon.csv --report reports/quality_re
 
 ## Нормализация
 
-После импорта выполните `python -m src.storage normalize`. Команда пересчитывает
+После импорта выполните `python -m src.python.storage normalize`. Команда пересчитывает
 имя, собственный домен, адрес и город для всех снимков порциями по 500 строк.
 Значения в `normalized_cards` обновляются по `snapshot_id`, исходные снимки остаются
 без изменений. Повторите команду после добавления новых данных.
 
 Для проверки без БД выполните
-`python -m src.normalize data/raw/cards.csv preview.csv`.
+`python -m src.python.normalize data/raw/cards.csv preview.csv`.
 Поддерживаются исходный CSV и формат парсера. Новый файл содержит исходные
 поля и четыре колонки с префиксом `normalized_`. Для импорта используйте исходный CSV.
 
@@ -102,7 +102,7 @@ SELECT id AS snapshot_id, card_id, source, name, address, collected_at
 FROM latest_cards ORDER BY id;
 ```
 
-Для сохранения результатов используйте `python -m src.storage results result.json`.
+Для сохранения результатов используйте `python -m src.python.storage results result.json`.
 Пример структуры (условные данные, замените ID на **ID снимков** из своей БД):
 
 ```json
@@ -138,7 +138,7 @@ FROM latest_cards ORDER BY id;
   Повтор пары внутри эксперимента откатывает загрузку.
 - `normalized_cards` и `pair_labels` общие для запусков. Новые значения
   заменяют прежние для того же снимка или той же пары и стадии разметки.
-  Допустимые метки перечислены в `src/models.py`.
+  Допустимые метки перечислены в `migrations/versions/001_cards.py`.
 - Представления `confirmed_point_links` и `network_links` разделяют итоговые
   решения о точках и филиалах. `point_memberships` принимает готовый результат
   обхода графа. За корректность компонент отвечает модуль анализа.

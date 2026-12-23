@@ -1,6 +1,6 @@
 from alembic import context
 
-from src.database import engine
+from src.python.database import engine
 
 
 with engine().connect() as connection:
