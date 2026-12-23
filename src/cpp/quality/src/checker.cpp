@@ -13,6 +13,7 @@
 
 namespace {
 
+#ifdef ENABLE_HTTP_CHECK
 bool IsValidUtf8(std::string_view s) {
     size_t i = 0;
     while (i < s.size()) {
@@ -143,7 +144,24 @@ bool EvaluatePageContent(const std::string& utf8_html,
     return false;
 }
 
-#ifdef ENABLE_HTTP_CHECK
+// Обычная форма с reCAPTCHA на странице клиники сама по себе не блокировка.
+bool IsChallenge(const std::string& html, const std::string& title) {
+    const auto heading = ToLowerUtf8(title);
+    for (auto marker : {"access denied", "just a moment", "checking your browser",
+                        "verify you are human", "captcha", "вы не робот",
+                        "доступ ограничен", "доступ запрещен", "доступ запрещён", "капча"}) {
+        if (heading.find(marker) != std::string::npos) return true;
+    }
+    const auto sample = ToLowerUtf8(std::string_view(html).substr(0, 32768));
+    return sample.find("window._cf_chl_opt") != std::string::npos ||
+           sample.find("подтвердите, что вы не робот") != std::string::npos ||
+           sample.find("verify you are human to continue") != std::string::npos;
+}
+
+bool CanRetry(long status) {
+    return status == 500 || status == 502 || status == 503 || status == 504;
+}
+
 size_t WriteCallback(char* ptr, size_t size, size_t nmemb, void* userdata) {
     size_t total = size * nmemb;
     auto* buffer = static_cast<std::string*>(userdata);
@@ -168,13 +186,20 @@ HttpProbeResult HttpUrlChecker::CheckUrl(std::string_view url, std::string_view 
     }
 
     HttpProbeResult res;
-    res.attempted = true;
+
 
 #ifndef ENABLE_HTTP_CHECK
+    (void)expected_clinic_name;
     res.verdict = "HTTP_DISABLED_AT_BUILD";
     cache_[key] = res;
     return res;
 #else
+    const auto host = ExtractHostFromUrl(key);
+    if (rate_limited_hosts_.contains(host)) {
+        res.verdict = "SKIPPED_RATE_LIMIT";
+        return res;
+    }
+    res.attempted = true;
     CURL* curl = curl_easy_init();
     if (!curl) {
         res.transport_error = "curl_easy_init failed";
@@ -196,29 +221,61 @@ HttpProbeResult HttpUrlChecker::CheckUrl(std::string_view url, std::string_view 
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &raw_body);
 
-    CURLcode code = curl_easy_perform(curl);
-    if (code != CURLE_OK) {
-        res.transport_error = curl_easy_strerror(code);
-        res.verdict = "NETWORK_ERROR";
-    } else {
+    constexpr int maxRetries = 2;
+    for (int attempt = 0; ; ++attempt) {
+        raw_body.clear();
+        res.http_code = 0;
+        res.page_title.clear();
+        const auto code = curl_easy_perform(curl);
+        char* effective = nullptr;
+        curl_easy_getinfo(curl, CURLINFO_EFFECTIVE_URL, &effective);
+        res.effective_url = effective ? effective : key;
+        if (code != CURLE_OK) {
+            res.transport_error = curl_easy_strerror(code);
+            res.verdict = "NETWORK_ERROR";
+            break;
+        }
+
         curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &res.http_code);
-        char* eff_url = nullptr;
-        curl_easy_getinfo(curl, CURLINFO_EFFECTIVE_URL, &eff_url);
-        if (eff_url) res.effective_url = eff_url;
+        const auto status = res.http_code;
+        const auto html = EnsureUtf8Html(raw_body);
+        res.page_title = ExtractHtmlTitle(html);
+        const auto target = ExtractHostFromUrl(res.effective_url);
 
-        std::string utf8_html = EnsureUtf8Html(raw_body);
-        res.page_title = ExtractHtmlTitle(utf8_html);
-
-        if (res.http_code >= 200 && res.http_code < 300) {
+        if (status == 429) {
+            // До следующего запуска не отправляем новые запросы на этот хост.
+            rate_limited_hosts_.insert(target.empty() ? host : target);
+            res.verdict = "RATE_LIMITED";
+        } else if (status == 403) {
+            res.verdict = IsCatalogOrSocialHost(target) ? "CATALOG_ANTI_BOT_403" : "ACCESS_DENIED";
+        } else if (status == 401) {
+            res.verdict = "AUTH_REQUIRED";
+        } else if (status == 451) {
+            res.verdict = "LEGALLY_RESTRICTED";
+        } else if (IsChallenge(html, res.page_title)) {
+            res.verdict = "POSSIBLE_ANTI_BOT";
+        } else if (status >= 500 && status < 600) {
+            res.verdict = "SERVER_ERROR";
+            if (CanRetry(status) && attempt < maxRetries) {
+                curl_off_t wait = 1 << attempt;
+#if LIBCURL_VERSION_NUM >= 0x074200
+                curl_off_t retryAfter = 0;
+                curl_easy_getinfo(curl, CURLINFO_RETRY_AFTER, &retryAfter);
+                // Долгую паузу оставляем до следующего запуска.
+                if (retryAfter > 10) break;
+                wait = std::max(wait, retryAfter);
+#endif
+                res.retried_codes.push_back(status);
+                std::this_thread::sleep_for(std::chrono::seconds(wait));
+                continue;
+            }
+        } else if (status >= 200 && status < 300) {
             res.is_reachable = true;
-            res.content_relevant = EvaluatePageContent(utf8_html, res.page_title, expected_clinic_name, res.verdict);
-        } else if (res.http_code == 403 && IsCatalogOrSocialHost(ExtractHostFromUrl(key))) {
-            res.is_reachable = false;
-            res.verdict = "CATALOG_ANTI_BOT_403";
+            res.content_relevant = EvaluatePageContent(html, res.page_title, expected_clinic_name, res.verdict);
         } else {
-            res.is_reachable = false;
             res.verdict = "HTTP_ERROR";
         }
+        break;
     }
 
     curl_easy_cleanup(curl);

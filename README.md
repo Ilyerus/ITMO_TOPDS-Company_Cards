@@ -43,3 +43,13 @@ build/local/quality/quality_audit data/raw/cards.csv data/reports/legacy
 
 Подробнее см. [парсер](docs/parser.md), [связывание](docs/linking.md)
 и [PostgreSQL](docs/database.md).
+
+## Единый запуск (интеграция)
+
+Предварительно: `export POSTGRES_PASSWORD=...` и (если нужен 2ГИС) `export DGIS_API_KEY=...`.
+
+```bash
+make install
+make db-up
+make db-check      # проверка подключения к PostgreSQL
+make pipeline      # db-check → migrate → import → normalize → build → link → analytics
