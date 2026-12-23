@@ -126,15 +126,23 @@ class Fetcher:
             return True
         return rules.can_fetch("*", url)
 
-    def fetch(self, url, source, check_robots=True):
+    def fetch(self, url, source, check_robots=True, validate=None):
         host = host_of(url)
         if host in self.blocked_hosts:
             raise HostBlockedError(host)
 
         path = self.cache_path(url)
         if path.exists():
-            self.stats["from_cache"] += 1
-            return path.read_text(encoding="utf-8")
+            try:
+                cached = path.read_text(encoding="utf-8")
+                if validate:
+                    validate(cached)
+            except ValueError as exc:
+                self.log(source, url, "invalid_cache", str(exc))
+                path.unlink(missing_ok=True)
+            else:
+                self.stats["from_cache"] += 1
+                return cached
 
         if check_robots and not self.allowed_by_robots(url):
             self.log(source, url, "robots", "disallowed by robots.txt")
@@ -148,7 +156,7 @@ class Fetcher:
             try:
                 response = self.session.get(url)
             except httpx.HTTPError as e:
-                self.log(source, url, "network", type(e).__name__ + ": " + str(e))
+                self.log(source, url, "network", type(e).__name__ + ": " + hide_key(str(e)))
                 if is_last:
                     self.register_failure(host, source, url)
                     return None
@@ -165,6 +173,16 @@ class Fetcher:
                         self.block_host(host, source, url, "captcha does not go away")
                     self.sleep(config.RATE_LIMIT_WAIT_SECONDS * (attempt + 1))
                     continue
+                if validate:
+                    try:
+                        validate(text)
+                    except ValueError as exc:
+                        self.log(source, url, "api_error", str(exc))
+                        if is_last:
+                            self.register_failure(host, source, url)
+                            return None
+                        self.sleep(config.SERVER_ERROR_WAIT_SECONDS * (attempt + 1))
+                        continue
                 self.failures[host] = 0
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")

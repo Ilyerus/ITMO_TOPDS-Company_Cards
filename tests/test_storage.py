@@ -21,7 +21,8 @@ from src.python.storage import ERRORS, PARSER, REPORT, export_validator, load_cs
 
 def setUpModule():
     global database
-    directory = tempfile.TemporaryDirectory(dir=".")
+    # PostgreSQL uses a Unix socket with a short platform-dependent path limit.
+    directory = tempfile.TemporaryDirectory(prefix="pg", dir="/tmp" if os.name == "posix" else None)
     unittest.addModuleCleanup(directory.cleanup)
     server = pgserver.get_server(Path(directory.name).resolve())
     unittest.addModuleCleanup(server.cleanup)
@@ -97,6 +98,13 @@ CsvStorage('site',['domain','address']).save(dict(zip(config.RECORD_FIELDS,sys.a
         row = ["2026-01-01T10:00:00", "site", "a.ru", "https://a.ru", "timeout", ""]
         load_csv(self.db, self.write("errors.csv", ERRORS, row, row))
         self.assertEqual(self.scalar("SELECT count(*) FROM collection_errors"), 1)
+
+    def test_catalog_domain_not_normalized_as_own(self):
+        self.row[2] = "www.ladarosmedical-med.ru"
+        load_csv(self.db, self.write("catalog.csv", PARSER, self.row))
+        normalize_snapshots(self.db)
+        self.assertEqual(self.scalar("SELECT domain FROM normalized_cards"), "")
+        self.assertEqual(self.scalar("SELECT domain FROM card_snapshots"), self.row[2])
 
     def test_rollback(self):
         path = self.write("cards.csv", PARSER, self.row, ["incomplete"])

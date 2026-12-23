@@ -102,7 +102,7 @@ function overview(){
   const names=['та же точка','другой филиал той же сети','разные организации','неясно'];
   let end=0;
   const colors=[teal,blue,gold,gray];
-  const slices=names.map((k,i)=>`${colors[i]} ${end}% ${end+=100*D.labels[k]/m.labeled}%`);
+  const slices=names.map((k,i)=>`${colors[i]} ${end}% ${end+=100*(D.labels[k]||0)/(m.labeled||1)}%`);
   $('view').innerHTML=intro('Как алгоритм различает дубли и филиалы',
     `Качество проверяем на ${m.base_records} карточках Ставрополя. Масштабирование — на ${fmt(n)} записях из пяти источников.`,'Обзор исследования')+
     kpis([['Точность',pct(m.precision),`${m.tp} из ${m.tp+m.fp} решений верны`,m.precision,teal],
@@ -115,12 +115,12 @@ function overview(){
     <div class="row"><small>Индекс · медиана времени за 5 запусков · пик RSS</small><a href="#speed">Все замеры →</a></div></section>
     <section class="box">${head('Разметка пар','pairs')}<p>Итоговые решения по исходной выборке</p>
     <div class="mix"><div class="donut" style="background:conic-gradient(${slices})"><div><b>${m.labeled}</b><small>пар</small></div></div>
-    <div>${names.map((k,i)=>`<div class="line"><span>${dot(colors[i])}${['Та же точка','Другой филиал','Разные организации','Неясно'][i]}</span><b>${D.labels[k]}</b></div>`).join('')}</div></div>
+    <div>${names.map((k,i)=>`<div class="line"><span>${dot(colors[i])}${['Та же точка','Другой филиал','Разные организации','Неясно'][i]}</span><b>${D.labels[k]||0}</b></div>`).join('')}</div></div>
     <div class="note">В оценке ${m.evaluated} пар. Ещё ${m.uncertain} пар с меткой «неясно» исключены.</div></section></div>
     <div class="grid"><section class="box">${head('Где расходятся данные','fields')}
-    <p>По ${m.gold_points} прямым связям «та же точка»</p>${fieldTable()}</section>
+    <p>Все пары внутри компонент, включая транзитивные: ${D.fields[0].pairs}</p>${fieldTable()}</section>
     <section class="box">${head('Ошибки решения','pairs')}
-    <p>Отбор сохранил все ${m.gold_points} известные совпадения. На этапе решения алгоритм пропустил ${m.fn} из них.</p>
+    <p>Отбор сохранил ${m.retained} из ${m.gold_points} известных совпадений. Потеряно при отборе: ${m.gold_points-m.retained}. Пропущено на этапе решения: ${m.retained-m.tp}.</p>
     ${bars([['Найдены верно',m.tp],['Пропущены',m.fn],['Ложные объединения',m.fp]],m.gold_points,blue)}
     <div class="note">Статус «неясно» у алгоритма считается отсутствием положительного решения. Для проверки откройте исходные карточки.</div>
     <div class="tools"><a class="btn" href="#errors">Разобрать пропуски →</a><a href="#graph">Граф точек →</a></div></section></div>

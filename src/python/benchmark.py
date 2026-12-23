@@ -5,10 +5,11 @@ import statistics
 import subprocess
 from collections import Counter
 from pathlib import Path
-from tempfile import TemporaryFile
+from tempfile import TemporaryFile, TemporaryDirectory
 from urllib.parse import urlsplit
 
 from src.python.link import read_cards, read_labels, POINT, NETWORK
+from src.python.dataset import BUILD, paths
 from src.python.normalize import normalize_card, FIELDS, CATALOGS
 
 
@@ -143,12 +144,24 @@ def benchmark(files, binary, output, sizes=None, split=None, repeats=3, full_lim
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs="+", type=Path)
-    parser.add_argument("--binary", type=Path, default=Path("build/bench/link_benchmark"))
+    base, extra = paths()
+    parser.add_argument("files", nargs="*", type=Path, default=base + extra)
+    parser.add_argument("--binary", type=Path, default=BUILD / "link_benchmark")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--sizes", type=int, nargs="+")
     parser.add_argument("--split", type=int)
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--full-limit", type=int, default=500)
     parser.add_argument("--review", type=Path)
-    benchmark(**vars(parser.parse_args()))
+    parser.add_argument("--replace", action="store_true")
+    args = vars(parser.parse_args())
+    if args.pop("replace"):
+        output = args.pop("output")
+        output.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=output) as temp:
+            target = Path(temp) / "reports"
+            benchmark(output=target, **args)
+            for path in target.iterdir():
+                path.replace(output / path.name)
+    else:
+        benchmark(**args)

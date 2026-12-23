@@ -2,7 +2,7 @@ import re
 
 from bs4 import BeautifulSoup
 
-from extract import clean_text, find_ld_json_items, address_from_ld, schedule_from_ld, normalize_domain, make_record
+from extract import clean_text, find_ld_json_items, addresses_from_ld, schedule_from_ld, normalize_domain, make_record
 
 LIST_URL = "https://zoon.ru/stavropol/medical/type/stomatologicheskaya_klinika/"
 SERVICE_LABELS = ["Стоматология", "Тип мед. учреждения"]
@@ -72,24 +72,11 @@ class ZoonSource:
 
     def parse_card(self, html, url):
         soup = BeautifulSoup(html, "html.parser")
-        name = ""
-        address = ""
-        schedule = ""
-
         items = find_ld_json_items(soup)
-        if len(items) > 0:
-            name = items[0].get("name", "")
-            address = address_from_ld(items[0])
-            schedule = schedule_from_ld(items[0])
-
-        if name == "":
-            h1 = soup.find("h1")
-            if h1 is not None:
-                name = h1.get_text(" ", strip=True)
-        if address == "":
-            address = self.text_after_label(soup, "Адрес")
-        if schedule == "":
-            schedule = self.text_after_label(soup, "Время работы")
+        h1 = soup.find("h1")
+        name = h1.get_text(" ", strip=True) if h1 else ""
+        schedule = self.text_after_label(soup, "Время работы")
+        domain = self.extract_domain(soup)
 
         services = []
         for label in SERVICE_LABELS:
@@ -97,8 +84,14 @@ class ZoonSource:
             if value != "":
                 services.append(value)
 
-        if name == "" and address == "":
-            raise ValueError("no name and no address found, page layout may have changed")
-
-        record = make_record(self.name, name, self.extract_domain(soup), address, schedule, "; ".join(services), url)
-        return [record], []
+        locations = [(item, address) for item in items for address in addresses_from_ld(item)]
+        if not locations:
+            locations = [(items[0] if items else {}, self.text_after_label(soup, "Адрес"))]
+        records = []
+        for item, address in locations:
+            title = item.get("name") or name
+            if not title and not address:
+                raise ValueError("no name and no address found, page layout may have changed")
+            records.append(make_record(self.name, title, domain, address,
+                                       schedule_from_ld(item) or schedule, "; ".join(services), url))
+        return records, []

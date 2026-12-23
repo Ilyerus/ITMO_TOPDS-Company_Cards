@@ -62,3 +62,42 @@ class LinkingTests(unittest.TestCase):
         roots = [r["component"] for r in read(folder / "components.csv")]
         self.assertEqual(roots[:4], [a, a, a, d])
         self.assertEqual(len(read(folder / "network.csv")), 1)
+
+    def test_building_keys_and_house_numbers(self):
+        source = self.root / "buildings.csv"
+        rows = [
+            ("Альфа", "ул. 50 лет ВЛКСМ"),
+            ("Альфа", "ул. 50 лет ВЛКСМ"),
+            ("Мед", "улица Мира 12"),
+            ("Мед", "Мира, д. 12"),
+            ("Мед", "Мира 14"),
+            ("", "Пирогова 8, офис 2"),
+            ("", "Пирогова 8, 1 этаж"),
+            ("", "Пирогова 8 корпус 2"),
+            ("Бета", "ул. 45-я Параллель, д. 22Г"),
+            ("Бета", "улица 45 Параллель 22г"),
+        ]
+        write_csv(source, ["name", "domain", "address", "city"],
+                  [[name, "dent.ru" if name else "", address, "Уфа"] for name, address in rows])
+        keys = list(read_cards([source]))
+        folder = self.root / "buildings"
+        link([source], self.binary, folder)
+        predictions = {(keys.index(r["left"]), keys.index(r["right"])): r["prediction"]
+                       for r in read(folder / "pairs.csv")}
+        self.assertEqual(predictions[0, 1], "неясно")
+        self.assertEqual(predictions[2, 3], POINT)
+        self.assertEqual(predictions[2, 4], NETWORK)
+        self.assertEqual(predictions[5, 6], "неясно")
+        self.assertNotIn((5, 7), predictions)
+        self.assertEqual(predictions[8, 9], POINT)
+
+    def test_frequent_word_does_not_expand_all_pairs(self):
+        source = self.root / "large.csv"
+        write_csv(source, ["name", "domain", "address", "city"],
+                  [["Дент", "", f"Мира {i}", "Уфа"] for i in range(1, 201)] +
+                  [["Дент", "", "Мира 199", "Уфа"]])
+        folder = self.root / "large"
+        link([source], self.binary, folder)
+        pairs = read(folder / "pairs.csv")
+        self.assertLess(len(pairs), 1000)
+        self.assertTrue(any(row["prediction"] == POINT for row in pairs))

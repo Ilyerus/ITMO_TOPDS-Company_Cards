@@ -9,10 +9,18 @@ class CsvStorage:
         self.path = config.RAW_DIR / ("cards_" + source + ".csv")
         self.keys = set()
         self.new_records = 0
+        self.total_records = 0
+        self._domains = {}
         if self.path.exists():
             with open(self.path, newline="", encoding="utf-8") as f:
                 for row in csv.DictReader(f):
-                    self.keys.add(self.key(row))
+                    self._remember(row)
+
+    def _remember(self, record):
+        self.keys.add(self.key(record))
+        self.total_records += 1
+        if record["domain"]:
+            self._domains[record["domain"]] = None
 
     def key(self, record):
         values = []
@@ -31,20 +39,12 @@ class CsvStorage:
             if is_new:
                 writer.writeheader()
             writer.writerow(record)
-        self.keys.add(key)
+        self._remember(record)
         self.new_records += 1
         return True
 
     def domains(self):
-        result = []
-        if not self.path.exists():
-            return result
-        with open(self.path, newline="", encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                domain = row["domain"]
-                if domain != "" and domain not in result:
-                    result.append(domain)
-        return result
+        return self._domains.keys()
 
 
 class CatalogDomains:

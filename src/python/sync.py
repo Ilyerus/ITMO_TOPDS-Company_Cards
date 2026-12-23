@@ -9,6 +9,7 @@ from sqlalchemy import text
 
 from src.python import link
 from src.python.database import engine
+from src.python.dataset import paths, BUILD, REVIEW
 from src.python.storage import (batch_fingerprint, export_validator, load_csv,
                                 normalize_snapshots, records, save_results)
 
@@ -62,7 +63,7 @@ def rows(path):
 def linking_payload(keys, output, review, stage, reviewer):
     pairs = {}
     for row in rows(output / "pairs.csv"):
-        ids = tuple(sorted((keys[row["left"]], keys[row["right"]])))
+        ids = tuple(sorted(keys[k] for k in link.pair_key(row)))
         if ids in pairs:
             raise ValueError(f"Повтор кандидата {ids}")
         pairs[ids] = dict(snapshots=ids, reason=row["reason"],
@@ -70,7 +71,7 @@ def linking_payload(keys, output, review, stage, reviewer):
     for row in rows(review):
         if not row["label"].strip():
             continue
-        ids = tuple(sorted((keys[row["left"]], keys[row["right"]])))
+        ids = tuple(sorted(keys[k] for k in link.pair_key(row)))
         pair = pairs.setdefault(ids, dict(snapshots=ids, selected=False))
         pair["labels"] = [dict(stage=stage, reviewer=reviewer, label=row["label"].strip(),
                                rationale=row["comment"].strip())]
@@ -82,8 +83,7 @@ def linking_payload(keys, output, review, stage, reviewer):
 
 def sync(db, data, build, review, stage="final", reviewer="qukale"):
     raw = data / "raw"
-    sample = [raw / "cards.csv", raw / "cards_catalogs.csv"]
-    extra = [raw / "cards_2gis.csv", raw / "cards_zoon.csv", raw / "runs/zoon/cards_zoon.csv"]
+    sample, extra = paths(data)
     keys = {}
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -95,8 +95,7 @@ def sync(db, data, build, review, stage="final", reviewer="qukale"):
                 raise ValueError(f"{path}: неполный отчёт валидатора")
             if path in sample:
                 keys.update(mapping)
-        for path in (raw / "errors.csv", raw / "runs/zoon/errors.csv"):
-            load_csv(db, path)
+        load_csv(db, raw / "errors.csv")
         load_parser_data(db, raw)
         normalize_snapshots(db)
         output = root / "link"
@@ -106,7 +105,7 @@ def sync(db, data, build, review, stage="final", reviewer="qukale"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--build", type=Path, default=Path("build/local"))
+    parser.add_argument("--build", type=Path, default=BUILD)
     parser.add_argument("--review", type=Path)
     parser.add_argument("--stage", choices=["review", "final"], default="final")
     parser.add_argument("--reviewer")
@@ -115,6 +114,6 @@ if __name__ == "__main__":
         parser.error("Укажите проверенный файл --review и проверяющего --reviewer")
     with engine().begin() as connection:
         run = sync(connection, Path("data"), args.build,
-                   args.review or Path("data/processed/review.csv"), args.stage,
+                   args.review or REVIEW, args.stage,
                    args.reviewer or "qukale")
     print(f"Эксперимент {run}, стадия: {args.stage}")

@@ -1,21 +1,24 @@
 PY ?= python3
+BUILD := build/local
+REVIEW := data/processed/review.csv
+.NOTPARALLEL:
 
-.PHONY: help install db-up db-down db-check migrate import normalize build link analytics recheck-sample recheck-merge test test-cpp pipeline clean
+.PHONY: help install db-up db-down db-check migrate import normalize build link analytics benchmark dashboard recheck-sample recheck-merge test pipeline clean
 
 help:
 	@echo "install          установить Python-зависимости"
 	@echo "db-up            поднять PostgreSQL (нужен POSTGRES_PASSWORD в env)"
 	@echo "db-check         проверить подключение к PostgreSQL"
 	@echo "migrate          alembic upgrade head"
-	@echo "import           импортировать data/raw/cards*.csv в БД"
+	@echo "import           синхронизировать выборку, нормализацию и граф с БД"
 	@echo "normalize        нормализовать снимки в БД"
 	@echo "build            собрать C++ link_cards"
-	@echo "link             запустить связывание (нужен build/link_cards)"
+	@echo "link             обновить build/predictions по итоговой разметке"
 	@echo "analytics        посчитать метрики на review.csv"
 	@echo "recheck-sample   выбрать 25% пар для второго участника"
 	@echo "recheck-merge    свести перепроверку"
 	@echo "test             python -m unittest"
-	@echo "pipeline         db-check → migrate → import → normalize → build → link"
+	@echo "pipeline         migrate → db-check → build → import → link → analytics → benchmark → dashboard"
 
 install:
 	$(PY) -m pip install -r requirements.txt
@@ -31,25 +34,31 @@ db-check:
 	$(PY) -m src.python.healthcheck
 
 migrate:
-	alembic upgrade head
+	$(PY) -m alembic upgrade head
 
-import:
-	$(PY) -m src.python.storage import data/raw/cards_*.csv
+import: build
+	$(PY) -m src.python.sync --build $(BUILD) --review $(REVIEW)
 
 normalize:
 	$(PY) -m src.python.storage normalize
 
 build:
-	cmake -S src/cpp -B build/local
-	cmake --build build/local --target link_cards
-	cmake --build build/local --target quality_audit
+	cmake -S src/cpp -B $(BUILD) -DCMAKE_BUILD_TYPE=Release -DENABLE_HTTP_CHECK=OFF
+	cmake --build $(BUILD)
 
-link:
-	$(PY) -m src.python.link data/raw/cards.csv data/raw/cards_catalogs.csv \
-		--binary build/local/link_cards --output build/predictions
+link: build
+	$(PY) -m src.python.link --binary $(BUILD)/link_cards --output build/predictions \
+		--review $(REVIEW) --replace
 
-analytics:
-	$(PY) -m src.python.analytics
+analytics: build
+	$(PY) -m src.python.analytics --binary $(BUILD)/link_cards --review $(REVIEW)
+
+benchmark: build
+	$(PY) -m src.python.benchmark --binary $(BUILD)/link_benchmark --review $(REVIEW) \
+		--output data/reports/expanded --replace --sizes 92 250 500 1000 1500 --split 1113 --repeats 5
+
+dashboard: build
+	$(PY) -m src.python.dashboard --binary $(BUILD)/link_cards
 
 recheck-sample:
 	$(PY) -m src.python.recheck sample --share 0.25 --minimum 38
@@ -60,7 +69,7 @@ recheck-merge:
 test:
 	$(PY) -m unittest discover -s tests -v
 
-pipeline: db-check migrate import normalize build link analytics
+pipeline: migrate db-check import link analytics benchmark dashboard
 
 clean:
 	rm -rf build/predictions build/local

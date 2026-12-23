@@ -8,6 +8,10 @@ def main() -> int:
         db = engine()
         with db.connect() as conn:
             version = conn.scalar(text("SELECT version()"))
+            if not conn.scalar(text("SELECT to_regclass('cards') IS NOT NULL AND "
+                                    "to_regclass('card_snapshots') IS NOT NULL")):
+                print("OK PostgreSQL: подключение установлено, требуется make migrate")
+                return 0
             cards = conn.scalar(text("SELECT count(*) FROM cards"))
             snapshots = conn.scalar(text("SELECT count(*) FROM card_snapshots"))
         print("OK  PostgreSQL:", version.split(",")[0])

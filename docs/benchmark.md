@@ -4,8 +4,8 @@
 папка результатов. Пример воспроизводит выборку из 105 записей.
 
 ```sh
-cmake -S src/cpp -B build/bench -DCMAKE_BUILD_TYPE=Release
-cmake --build build/bench --target link_benchmark
+cmake -S src/cpp -B build/local -DCMAKE_BUILD_TYPE=Release
+cmake --build build/local --target link_benchmark
 python3 -m src.python.benchmark data/raw/cards.csv data/raw/cards_catalogs.csv data/raw/runs/zoon/cards_zoon.csv --split 92 --review data/processed/review.csv --output build/experiment --repeats 5
 ```
 
@@ -19,6 +19,14 @@ python3 -m src.python.benchmark data/raw/cards.csv data/raw/cards_catalogs.csv d
 записями, порог меняется через `--full-limit`.
 
 ## Как читать CSV
+
+Индекс и классификатор используют один ключ здания без офиса, этажа и входа.
+Для слабых ключей (слово, название или адрес без номера дома) сравниваются
+первые 32 записи группы, максимум 496 пар на ключ. После этого новые карточки
+сравниваются по остальным ключам. Это ограничивает расход памяти на частые
+слова и сохраняет старые связи при добавлении, но порядок входа может влиять
+на полноту отбора. Полные адреса и собственные домены этим лимитом не ограничены.
+`raw_pairs` описывает потенциальное число пар до ограничений.
 
 - `performance.csv` — в режиме full вызывается одна и та же функция сравнения
   для каждой из n(n−1)/2 пар. В index сравниваются уникальные кандидаты из

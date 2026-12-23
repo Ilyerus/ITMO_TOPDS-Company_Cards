@@ -104,17 +104,24 @@ class DgisSource:
         firm_id = str(item.get("id", "")).split("_")[0]
         return "https://2gis.ru/firm/" + firm_id
 
-    def parse(self, text, url):
+    @staticmethod
+    def validate_response(text):
         data = json.loads(text)
-        meta = data.get("meta", {})
+        meta = data.get("meta") if isinstance(data, dict) else None
+        if not isinstance(meta, dict):
+            raise ValueError("2gis: missing meta")
         code = meta.get("code")
         if code == 404:
-            return [], []
+            return {}
         if code != 200:
-            message = meta.get("error", {}).get("message", "")
-            raise ValueError("2gis api error " + str(code) + ": " + message)
+            raise ValueError(f"2gis api error {code}")
+        result = data.get("result")
+        if not isinstance(result, dict) or not isinstance(result.get("items"), list):
+            raise ValueError("2gis: invalid result.items")
+        return result
 
-        result = data.get("result", {})
+    def parse(self, text, url):
+        result = self.validate_response(text)
         items = result.get("items", [])
         records = []
         for item in items:

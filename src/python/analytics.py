@@ -4,9 +4,10 @@ import csv
 import json
 from collections import Counter, defaultdict
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from itertools import combinations
 
-from .link import POINT, LABELS, link, read_cards
+from .dataset import BUILD, REVIEW, paths
+from .link import POINT, LABELS, pair_key, read_cards, run_matcher
 from .normalize import FIELDS, clean, normalize_card
 
 COMPARE = (*FIELDS, "schedule", "services")
@@ -27,21 +28,14 @@ def rows(path):
 
 
 def load_cards(paths):
-    cards = read_cards(paths)  # Используем те же идентификаторы, что и link.py.
-    raw = (row for path in paths for row in rows(path))
-    for card, row in zip(cards.values(), raw):
-        for field, legacy in [("schedule", "график"), ("services", "услуги"), ("collected_at", "дата")]:
-            card[field] = row.get(field, row.get(legacy, ""))
-        card["source"] = card["source"].strip() or "unknown"
-    return cards
+    return read_cards(paths)
 
 
 def pair_map(path, field, cards):
     pairs = {}
     seen = set()
     for i, row in enumerate(rows(path), 2):
-        a, b = row["left"], row["right"]
-        pair = tuple(sorted((a, b)))
+        pair = a, b = pair_key(row)
         if a == b or a not in cards or b not in cards or pair in seen:
             raise ValueError(f"{path}:{i} — неизвестная, повторная или некорректная пара")
         seen.add(pair)
@@ -74,14 +68,33 @@ def normalized(card):
     return values
 
 
+def component_pairs(labels):
+    """Include every unordered pair reachable via same-point edges exactly once."""
+    neighbors = defaultdict(set)
+    for (a, b), label in labels.items():
+        if label == POINT:
+            neighbors[a].add(b)
+            neighbors[b].add(a)
+    seen = set()
+    for root in neighbors:
+        if root in seen:
+            continue
+        group = [root]
+        seen.add(root)
+        for node in group:
+            for other in neighbors[node] - seen:
+                seen.add(other)
+                group.append(other)
+        yield from combinations(sorted(group), 2)
+
+
 def compare(cards, labels):
     stats = {field: Counter() for field in COMPARE}
     details = []
-    for (a, b), label in labels.items():
-        if label != POINT:
-            continue
+    values = {key: normalized(card) for key, card in cards.items()}
+    for a, b in component_pairs(labels):
         left, right = cards[a], cards[b]
-        x, y = normalized(left), normalized(right)
+        x, y = values[a], values[b]
         for field in COMPARE:
             if not x[field] or not y[field]:
                 status = "missing"
@@ -144,7 +157,7 @@ def export(output, tables):
             "decisions": "left right label prediction candidate result url_a url_b"
         }[name].split()
         with (output / (name + ".csv")).open("w", newline="", encoding="utf-8-sig") as file:
-            writer = csv.DictWriter(file, fieldnames=fields)
+            writer = csv.DictWriter(file, fieldnames=fields, lineterminator="\n")
             writer.writeheader()
             writer.writerows(records)
     (output / "dashboard.json").write_text(json.dumps(tables, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -155,11 +168,10 @@ def analyze(base, extra, review, binary, output):
     if not cards:
         raise ValueError("Нет карточек для проверки")
     labels = pair_map(review, "label", cards)
-    with TemporaryDirectory() as temp:
-        target = Path(temp) / "predictions"
-        # Не передаём эталон алгоритму, иначе оценка не будет независимой.
-        link(base, binary, target)
-        predictions = pair_map(target / "pairs.csv", "prediction", cards)
+    keys = list(cards)
+    _, pairs = run_matcher(cards, {}, binary)
+    predictions = {tuple(sorted((keys[i], keys[j]))): decision[1]
+                   for (i, j), decision in pairs.items()}
     metrics = score(labels, predictions)
     metrics.update(base_records=len(cards), candidates=len(predictions))
     decisions = []
@@ -175,7 +187,7 @@ def analyze(base, extra, review, binary, output):
                               candidate=predicted is not None, result=result,
                               url_a=cards[a]["url"], url_b=cards[b]["url"]))
     fields, comparisons = compare(cards, labels)
-    sources, source_fields = source_stats(load_cards([*base, *extra]), comparisons)
+    sources, source_fields = source_stats(cards | load_cards(extra), comparisons)
     export(output, dict(metrics=[metrics], decisions=decisions, fields=fields,
                         comparisons=comparisons, sources=sources, source_fields=source_fields))
     print(metrics)
@@ -183,11 +195,10 @@ def analyze(base, extra, review, binary, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    raw = Path("data/raw")
-    parser.add_argument("--base", type=Path, nargs="+", default=[raw/"cards.csv", raw/"cards_catalogs.csv"])
-    parser.add_argument("--extra", type=Path, nargs="*",
-                        default=[p for p in (raw/"cards_2gis.csv", raw/"cards_zoon.csv") if p.is_file()])
-    parser.add_argument("--review", type=Path, default=Path("data/processed/review.csv"))
-    parser.add_argument("--binary", type=Path, default=Path("build/analytics/link_cards"))
+    base, extra = paths()
+    parser.add_argument("--base", type=Path, nargs="+", default=base)
+    parser.add_argument("--extra", type=Path, nargs="*", default=extra)
+    parser.add_argument("--review", type=Path, default=REVIEW)
+    parser.add_argument("--binary", type=Path, default=BUILD / "link_cards")
     parser.add_argument("--output", type=Path, default=Path("data/reports/analytics"))
     analyze(**vars(parser.parse_args()))

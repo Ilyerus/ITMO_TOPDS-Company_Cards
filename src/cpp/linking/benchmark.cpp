@@ -55,7 +55,7 @@ int main(int argc, char** argv) {
         getline(row, c.domain, '\t');
         getline(row, c.address, '\t');
         getline(row, c.city);
-        c.words = keywords(c.name);
+        c.prepare();
     }
 
     CandidateIndex index;

@@ -8,6 +8,7 @@ from sqlalchemy import text
 
 from .analytics import load_cards, rows
 from .database import engine
+from .dataset import BUILD, paths
 from .graph_report import build_report
 from .link import NETWORK, POINT
 
@@ -17,7 +18,7 @@ def collect(db, binary):
     raw = Path("data/raw")
     data = json.loads((reports / "analytics/dashboard.json").read_text(encoding="utf-8"))
     metrics = data["metrics"][0]
-    cards = load_cards([raw / "cards.csv", raw / "cards_catalogs.csv"])
+    cards = load_cards(paths()[0])
     data["cards"] = cards
     data["labels"] = dict(Counter(row["label"] for row in data["decisions"]))
     data["cities"] = Counter(row["city"] or "Без города" for row in rows(raw / "cards_2gis.csv"))
@@ -60,7 +61,7 @@ def render(template, data):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--binary", type=Path, default=Path("build/dashboard-release/link_cards"))
+    cli.add_argument("--binary", type=Path, default=BUILD / "link_cards")
     cli.add_argument("--output", type=Path, default=Path("data/reports/dashboard.html"))
     args = cli.parse_args()
     with engine().connect() as connection:

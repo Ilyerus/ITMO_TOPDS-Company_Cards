@@ -3,7 +3,7 @@ from urllib.parse import urljoin, urlparse
 from bs4 import BeautifulSoup
 
 import config
-from extract import (clean_text, find_ld_json_items, address_from_ld, schedule_from_ld, text_lines,
+from extract import (clean_text, find_ld_json_items, addresses_from_ld, schedule_from_ld, text_lines,
                      looks_like_address, looks_like_schedule, make_record, normalize_domain)
 from fetcher import host_of
 
@@ -94,11 +94,9 @@ class SiteSource:
         records = []
         items = find_ld_json_items(soup)
         for item in items:
-            address = address_from_ld(item)
-            if address == "":
-                continue
             item_name = item.get("name", "") or name
-            records.append(make_record(self.name, item_name, domain, address, schedule_from_ld(item), "", url))
+            for address in addresses_from_ld(item):
+                records.append(make_record(self.name, item_name, domain, address, schedule_from_ld(item), "", url))
         if len(records) > 0:
             return records, more_urls
 

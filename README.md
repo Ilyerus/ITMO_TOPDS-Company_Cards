@@ -45,15 +45,32 @@ build/local/quality/quality_audit data/raw/cards.csv data/reports/legacy
 - `migrations` — схема PostgreSQL и изменения таблиц.
 - `tests` — тесты нормализации, связывания и хранения.
 
-Подробнее см. [парсер](docs/parser.md), [связывание](docs/linking.md)
-и [PostgreSQL](docs/database.md).
+Подробнее см. [парсер](docs/parser.md), [связывание](docs/linking.md),
+[аналитику](docs/analytics.md), [замеры](docs/benchmark.md) и [PostgreSQL](docs/database.md).
 
 ## Единый запуск (интеграция)
 
-Предварительно: `export POSTGRES_PASSWORD=...` и (если нужен 2ГИС) `export DGIS_API_KEY=...`.
+Из корня проекта в macOS или Linux. Для локального Docker Compose задайте
+`POSTGRES_PASSWORD` в окружении. Для существующего тома используйте его пароль.
+При подключении к своей БД укажите `DATABASE_URL` и пропустите `make db-up`.
+Обработка сохранённых файлов работает без ключа 2ГИС и запросов к сайтам.
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 make install
 make db-up
-make db-check      # проверка подключения к PostgreSQL
-make pipeline      # db-check → migrate → import → normalize → build → link → analytics
+make pipeline
+make test
+```
+
+`make pipeline` применяет миграции, проверяет БД, собирает C++ в `build/local`,
+синхронизирует данные и разметку, обновляет `build/predictions`, аналитику,
+замеры и `data/reports/dashboard.html`. Повторный запуск обновляет отчёты;
+результаты замеров времени и памяти могут отличаться.
+
+`make recheck-sample` выбирает 38 уникальных пар из `review.csv` и создаёт
+`data/processed/recheck.csv`, сохраняя уже существующий файл от перезаписи.
+Второй участник заполняет `recheck_label` и `recheck_comment`. Затем
+`make recheck-merge` проверяет покрытие и записывает `recheck_merged.csv`.
+Порядок сторон пары не влияет на результат. Разногласия согласуйте вручную.

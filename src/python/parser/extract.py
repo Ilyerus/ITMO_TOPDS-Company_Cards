@@ -82,10 +82,7 @@ def find_ld_json_items(soup):
     return items
 
 
-def address_from_ld(item):
-    address = item.get("address")
-    if isinstance(address, list) and len(address) > 0:
-        address = address[0]
+def address_text(address):
     if isinstance(address, str):
         return clean_text(address)
     if isinstance(address, dict):
@@ -96,6 +93,12 @@ def address_from_ld(item):
                 parts.append(value)
         return clean_text(", ".join(parts))
     return ""
+
+
+def addresses_from_ld(item):
+    value = item.get("address")
+    values = value if isinstance(value, list) else [value]
+    return list(dict.fromkeys(text for address in values if (text := address_text(address))))
 
 
 def schedule_from_ld(item):

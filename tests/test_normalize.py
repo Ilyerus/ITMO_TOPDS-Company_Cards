@@ -14,7 +14,8 @@ class NormalizeTests(unittest.TestCase):
     def test_domain(self):
         self.assertEqual(normalize_domain("https://WWW.Пример.РФ:443/info"), "xn--e1afmkfd.xn--p1ai")
         self.assertEqual(normalize_domain("notzoon.ru"), "notzoon.ru")
-        for value in ("", "2gis.ru/a", "www.zoon.ru", "maps.google.com", "bad host.ru", "http://["):
+        for value in ("", "2gis.ru/a", "www.zoon.ru", "maps.google.com", "bad host.ru", "http://[",
+                      "www.ladarosmedical-med.ru", "https://a.prima-dent-med.ru", "dl-med-med.ru"):
             self.assertEqual(normalize_domain(value), "")
 
     def test_address(self):

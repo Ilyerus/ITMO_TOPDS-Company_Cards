@@ -9,9 +9,10 @@
 struct Record {
     std::string name, domain, address, city;
     std::set<std::string> words;
+    std::string building, street, house, detail;
+    void prepare();
 };
 
-using Pair = std::pair<size_t, size_t>;
 struct Decision {
     std::string label, rationale;
 };
@@ -26,5 +27,4 @@ public:
 };
 
 std::set<std::string> keywords(const std::string& name);
-std::map<Pair, std::string> candidates(const std::vector<Record>& cards);
 Decision predict(const Record& a, const Record& b);

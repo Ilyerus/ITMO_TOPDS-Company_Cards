@@ -25,12 +25,40 @@ set<string> keywords(const string& name) {
     return result;
 }
 
+// Уточнения помещения не входят в ключ здания, но могут исключить совпадение.
+void Record::prepare() {
+    words = keywords(name);
+    static const regex details(" ((офис|помещение|этаж|вход|кабинет) [0-9]+|[0-9]+ (этаж|вход)).*$");
+    building = regex_replace(address, details, "");
+    detail = address.substr(building.size());
+    if (building.starts_with("улица ")) building.erase(0, string("улица ").size());
+    // Номер дома должен идти после названия улицы. Корпус сохраняется в ключе.
+    static const regex number(
+        R"(^(.+?) (([0-9]+)(?:[a-z]|\xD0[\xB0-\xBF]|\xD1[\x80-\x8F])?(?:[/-][0-9]+(?:[a-z]|\xD0[\xB0-\xBF]|\xD1[\x80-\x8F])?)*)(?: (?:корпус|строение) [0-9]+[^ ]*)*$)");
+    smatch match;
+    street.clear();
+    house.clear();
+    if (!regex_match(building, match, number)) return;
+    static const set<string> types = {"проспект", "переулок", "проезд", "площадь", "бульвар", "шоссе"};
+    if (types.contains(match[1].str()) || match[1].str().ends_with(" корпус")
+        || match[1].str().ends_with(" строение")) return;
+    street = match[1].str();
+    house = match[3].str();
+}
+
 // Сначала ищем совпадения с уже добавленными карточками, затем сохраняем индекс.
 map<size_t, string> CandidateIndex::append(const Record& c) {
     const size_t i = count++;
     map<size_t, string> matches;
-    auto add = [&](const string& key, const string& reason) {
+    auto add = [&](const string& key, const string& reason, bool weak = false) {
         auto& group = groups[key];
+        // Bound comparisons from common words/names without removing old links.
+        // Domain and building matches are still checked independently.
+        constexpr size_t weakLimit = 32;
+        if (weak && group.size() >= weakLimit) {
+            group.push_back(i);
+            return;
+        }
         for (size_t j : group) {
             auto& reasons = matches[j];
             if (!reasons.empty()) reasons += ", ";
@@ -41,28 +69,13 @@ map<size_t, string> CandidateIndex::append(const Record& c) {
     if (!c.domain.empty()) add("d:" + c.domain, "домен");
     if (c.city.empty()) return matches;
     string prefix = c.city + "\t";
-    if (!c.address.empty()) add("a:" + prefix + c.address, "город и адрес");
-    if (!c.name.empty()) add("n:" + prefix + c.name, "город и название");
+    if (!c.building.empty()) add("a:" + prefix + c.building, "город и адрес", c.house.empty());
+    if (!c.name.empty()) add("n:" + prefix + c.name, "город и название", true);
     for (const auto& word : c.words) {
         if (word.find_first_not_of("0123456789") != string::npos)
-            add("w:" + prefix + word, "слово " + word);
+            add("w:" + prefix + word, "слово " + word, true);
     }
     return matches;
-}
-
-map<Pair, string> candidates(const vector<Record>& cards) {
-    CandidateIndex index;
-    map<Pair, string> pairs;
-    for (size_t i = 0; i < cards.size(); ++i) {
-        for (auto& [j, reason] : index.append(cards[i]))
-            pairs.emplace(Pair{j, i}, std::move(reason));
-    }
-    return pairs;
-}
-
-static string building(string address) {
-    static const regex details(" (офис [0-9]+|[0-9]+ (этаж|вход)).*$");
-    return regex_replace(address, details, "");
 }
 
 Decision predict(const Record& a, const Record& b) {
@@ -76,17 +89,16 @@ Decision predict(const Record& a, const Record& b) {
     for (const auto& word : a.words) {
         if (b.words.contains(word)) shared = true;
     }
-    if (!a.address.empty() && !b.address.empty() && sameCity) {
-        auto x = building(a.address), y = building(b.address);
-        if (x == y && x.find_first_of("0123456789") != string::npos) {
-            if (a.address != b.address && a.address != x && b.address != y)
+    if (sameCity && !a.house.empty() && !b.house.empty()) {
+        if (a.building == b.building) {
+            if (!a.detail.empty() && !b.detail.empty() && a.detail != b.detail)
                 return {"неясно", "различаются детали помещения"};
             if (name || (domain && shared))
                 return {"та же точка", "совпадают адрес и название либо домен с частью названия"};
         }
-        static const regex house(" [0-9]+[^ ]*( (корпус|строение) [^ ]+)*$");
-        if (domain && name && x != y && regex_search(x, house) && regex_search(y, house))
-            return {"другой филиал той же сети", "общий домен и название, разные адреса"};
+        if (domain && name && (a.house != b.house ||
+            (a.street == b.street && a.building != b.building)))
+            return {"другой филиал той же сети", "общий домен и название, разные дома или корпуса"};
     }
     if (!domain && !shared && !a.words.empty() && !b.words.empty() &&
         !a.domain.empty() && !b.domain.empty())

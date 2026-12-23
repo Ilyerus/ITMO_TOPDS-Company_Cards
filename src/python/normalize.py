@@ -1,14 +1,15 @@
 """Нормализация карточек для сравнения без изменения исходных полей."""
 import argparse
 import csv
+import os
 import re
 import unicodedata
 from pathlib import Path
 from urllib.parse import urlsplit
 
 
-CATALOGS = ("spravker.ru", "2gis.ru", "zoon.ru", "zoon.com", "yandex.ru", "ya.ru", "yandex.com",
-            "google.com", "google.ru", "vk.com", "t.me", "prodoctorov.ru")
+BUILTIN_CATALOGS = ("spravker.ru", "2gis.ru", "zoon.ru", "zoon.com", "yandex.ru", "ya.ru",
+                    "yandex.com", "google.com", "google.ru", "vk.com", "t.me", "prodoctorov.ru")
 FIELDS = ("name", "domain", "address", "city")
 LEGACY = ("название", "собственный домен", "адрес точки", "город")
 
@@ -23,7 +24,7 @@ def normalize_name(value):
     return re.sub(r"^(ооо|оао|зао|пао|ао|ип) ", "", name)
 
 
-def normalize_domain(value):
+def canonical_host(value):
     value = value.strip()
     if not value:
         return ""
@@ -42,9 +43,26 @@ def normalize_domain(value):
     for label in host.split("."):
         if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label):
             return ""
-    if any(host == site or host.endswith("." + site) for site in CATALOGS):
-        return ""
     return host
+
+
+def catalog_domains():
+    raw = Path(__file__).resolve().parents[2] / "data/raw"
+    domains = set(BUILTIN_CATALOGS)
+    for folder in {raw, Path(os.getenv("CARDS_RAW_DIR", raw))}:
+        path = folder / "catalog_domains.csv"
+        if path.exists():
+            with path.open(encoding="utf-8-sig", newline="") as stream:
+                domains.update(canonical_host(row["domain"]) for row in csv.DictReader(stream))
+    return frozenset(domains - {""})
+
+
+CATALOGS = catalog_domains()
+
+
+def normalize_domain(value):
+    host = canonical_host(value)
+    return "" if any(host == site or host.endswith("." + site) for site in CATALOGS) else host
 
 
 def normalize_city(value):
@@ -53,6 +71,7 @@ def normalize_city(value):
 
 def normalize_address(value, city=""):
     address = clean(value)
+    address = re.sub(r"^\d{6}[,\s]+", "", address)
     address = re.sub(r"[–—‑]", "-", address)
     address = re.sub(r"[,.;]+", " ", address)
     address = re.sub(r"\s*([/-])\s*", r"\1", clean(address))
@@ -63,16 +82,19 @@ def normalize_address(value, city=""):
     for pattern, word in (
         (r"ул", "улица"), (r"пер", "переулок"), (r"пр-т|просп|пр-кт", "проспект"),
         (r"пр-д", "проезд"), (r"б-р", "бульвар"), (r"оф", "офис"),
+        (r"пом", "помещение"), (r"пл", "площадь"), (r"эт", "этаж"),
     ):
         address = re.sub(r"\b(?:" + pattern + r")\b", word, address)
 
     address = re.sub(r"\b(?:д|дом) *(?=\d)", "", address)
+    address = re.sub(r"\b(\d+)-?я (?=параллель\b)", r"\1 ", address)
     # 12к2 и 12, корп. 2 обозначают одно здание, 12к без цифры — номер с буквой.
     address = re.sub(r"(?<![а-яa-z])(?:корпус|корп|к) *(?=\d)", " корпус ", address)
-    address = re.sub(r"\b(?:стр|строение) *(?=\d)", "строение ", address)
+    address = re.sub(r"(?<![а-яa-z])(?:стр|строение) *(?=\d)", " строение ", address)
     address = re.sub(r"(\d) ([а-яa-z])\b", r"\1\2", address)
     address = re.sub(r"(\d)-([а-я])\b", r"\1\2", address)
-    address = re.sub(r"^(.+?) (улица|переулок|проспект) (?=\d)", r"\2 \1 ", address)
+    address = re.sub(r"^(.+?) (улица|переулок|проспект|проезд|площадь|бульвар|шоссе) (?=\d)",
+                     r"\2 \1 ", clean(address))
     return clean(address)
 
 

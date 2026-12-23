@@ -21,7 +21,7 @@ int main(int argc, char** argv) {
         getline(row, card.domain, '\t');
         getline(row, card.address, '\t');
         getline(row, card.city);
-        card.words = keywords(card.name);
+        card.prepare();
     }
     Graph points(count);
     size_t a, b;
@@ -41,10 +41,12 @@ int main(int argc, char** argv) {
     }
     for (auto id : points.components()) cout << id << ' ';
     cout << '\n';
-    for (const auto& [pair, reason] : candidates(cards)) {
-        auto [i, j] = pair;
-        auto result = predict(cards[i], cards[j]);
-        cout << i << '\t' << j << '\t' << reason << '\t'
-             << result.label << '\t' << result.rationale << '\n';
+    CandidateIndex index;
+    for (size_t j = 0; j < cards.size(); ++j) {
+        for (const auto& [i, reason] : index.append(cards[j])) {
+            auto result = predict(cards[i], cards[j]);
+            cout << i << '\t' << j << '\t' << reason << '\t'
+                 << result.label << '\t' << result.rationale << '\n';
+        }
     }
 }

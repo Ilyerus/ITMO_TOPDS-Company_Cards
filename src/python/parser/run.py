@@ -3,7 +3,10 @@ import csv
 import os
 import time
 import tracemalloc
+from collections import deque
+from dataclasses import dataclass
 from datetime import datetime
+from typing import Callable
 
 import config
 from dgis_source import DgisSource
@@ -39,11 +42,39 @@ def dgis_queries(cities):
     return queries
 
 
-def count_rows(storage):
-    if not storage.path.exists():
-        return 0
-    with open(storage.path, newline="", encoding="utf-8") as f:
-        return len(list(csv.DictReader(f)))
+@dataclass(frozen=True)
+class SourceSpec:
+    name: str
+    factory: Callable
+    key: tuple[str, ...]
+    check: Callable = lambda: True
+    catalog: bool = True
+
+
+def dgis_ready():
+    if os.getenv(config.DGIS_KEY_ENV, "").strip():
+        return True
+    print(f"2gis skipped: set {config.DGIS_KEY_ENV}")
+    return False
+
+
+def create_dgis(args, stores):
+    cities = config.DGIS_CITIES if args.all_cities else [config.DGIS_CITY]
+    return DgisSource(os.environ[config.DGIS_KEY_ENV], dgis_queries(cities), args.pages)
+
+
+def create_site(args, stores):
+    domains = dict.fromkeys(domain for spec in SOURCES if spec.catalog
+                            for domain in stores[spec.name].domains())
+    domains.update(dict.fromkeys(read_manual_domains()))
+    return SiteSource(list(domains), CatalogDomains())
+
+
+SOURCES = (
+    SourceSpec("zoon", lambda args, stores: ZoonSource(args.pages), ("url", "address")),
+    SourceSpec("2gis", create_dgis, ("url", "address"), dgis_ready),
+    SourceSpec("site", create_site, ("domain", "address"), catalog=False),
+)
 
 
 def save_metrics(source_name, fetcher, before, storage, loaded, seconds, peak_bytes):
@@ -62,7 +93,7 @@ def save_metrics(source_name, fetcher, before, storage, loaded, seconds, peak_by
             fetcher.stats["from_cache"] - before["from_cache"],
             fetcher.stats["errors"] - before["errors"],
             storage.new_records,
-            count_rows(storage),
+            storage.total_records,
             round(seconds, 2),
             round(peak_bytes / 1024 / 1024, 2),
         ])
@@ -84,14 +115,14 @@ def measured_run(source, fetcher, storage, limit):
 
 
 def run_source(source, fetcher, storage, limit):
-    queue = source.start_urls()
+    queue = deque(source.start_urls())
     seen = set()
     processed = 0
     loaded = 0
     stopped_hosts = set()
 
     while len(queue) > 0:
-        url = queue.pop(0)
+        url = queue.popleft()
         if url in seen:
             continue
         seen.add(url)
@@ -100,7 +131,8 @@ def run_source(source, fetcher, storage, limit):
         processed += 1
 
         try:
-            html = fetcher.fetch(url, source.name, source.check_robots)
+            html = fetcher.fetch(url, source.name, source.check_robots,
+                                 validate=getattr(source, "validate_response", None))
         except HostBlockedError as e:
             if str(e) not in stopped_hosts:
                 stopped_hosts.add(str(e))
@@ -126,46 +158,26 @@ def run_source(source, fetcher, storage, limit):
 
 def main():
     arg_parser = argparse.ArgumentParser()
-    arg_parser.add_argument("--source", choices=["zoon", "2gis", "site", "all"], default="all")
+    arg_parser.add_argument("--source", choices=[s.name for s in SOURCES] + ["all"], default="all")
     arg_parser.add_argument("--pages", type=int, default=1)
     arg_parser.add_argument("--limit", type=int, default=0)
     arg_parser.add_argument("--all-cities", action="store_true")
     args = arg_parser.parse_args()
 
+    selected = [s for s in SOURCES if args.source in ("all", s.name)]
+    needs_catalogs = any(not s.catalog for s in selected)
+    stores = {s.name: CsvStorage(s.name, s.key) for s in SOURCES
+              if s in selected or (needs_catalogs and s.catalog)}
     fetcher = Fetcher()
-    zoon_storage = CsvStorage("zoon", ["url", "address"])
-    dgis_storage = CsvStorage("2gis", ["url", "address"])
     start = time.time()
 
     try:
-        if args.source == "zoon" or args.source == "all":
-            processed = measured_run(ZoonSource(args.pages), fetcher, zoon_storage, args.limit)
-            print("zoon: pages loaded", processed, "| new records", zoon_storage.new_records)
-
-        if args.source == "2gis" or args.source == "all":
-            api_key = os.environ.get(config.DGIS_KEY_ENV, "")
-            if api_key == "":
-                print("2gis skipped: set the key first, export " + config.DGIS_KEY_ENV + "=...")
-            else:
-                cities = [config.DGIS_CITY]
-                if args.all_cities:
-                    cities = config.DGIS_CITIES
-                queries = dgis_queries(cities)
-                print("2gis: cities", len(cities), "| queries", len(queries))
-                processed = measured_run(DgisSource(api_key, queries, args.pages), fetcher, dgis_storage, args.limit)
-                print("2gis: pages loaded", processed, "| new records", dgis_storage.new_records)
-
-        if args.source == "site" or args.source == "all":
-            site_storage = CsvStorage("site", ["domain", "address"])
-            domains = zoon_storage.domains()
-            for domain in dgis_storage.domains() + read_manual_domains():
-                if domain not in domains:
-                    domains.append(domain)
-            print("company sites to check:", len(domains))
-            catalog_domains = CatalogDomains()
-            processed = measured_run(SiteSource(domains, catalog_domains), fetcher, site_storage, args.limit)
-            print("sites: pages loaded", processed, "| new records", site_storage.new_records,
-                  "| catalog-made sites", len(catalog_domains.domains))
+        for spec in sorted(selected, key=lambda s: not s.catalog):
+            if not spec.check():
+                continue
+            storage = stores[spec.name]
+            processed = measured_run(spec.factory(args, stores), fetcher, storage, args.limit)
+            print(spec.name, "pages loaded", processed, "| new records", storage.new_records)
     except KeyboardInterrupt:
         print("interrupted, progress is saved")
     finally:
