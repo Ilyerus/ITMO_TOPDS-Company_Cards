@@ -14,6 +14,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
 from src.python.database import engine
+from src.python.sync import sync
+from src.python.graph_report import build_report, export
 from src.python.storage import ERRORS, PARSER, REPORT, export_validator, load_csv, normalize_snapshots, save_results
 
 
@@ -123,3 +125,44 @@ CsvStorage('site',['domain','address']).save(dict(zip(config.RECORD_FIELDS,sys.a
         self.assertEqual(self.scalar("SELECT count(*) FROM pair_predictions"), 2)
         with self.assertRaises(IntegrityError), self.db.begin_nested():
             save_results(self.db, dict(data, pairs=[pair, pair]))
+
+    def test_collection_and_graph_round_trip(self):
+        build = self.root / "build"
+        subprocess.run(["cmake", "-S", "src/cpp", "-B", build,
+                        "-DENABLE_HTTP_CHECK=OFF"], check=True, capture_output=True)
+        subprocess.run(["cmake", "--build", build], check=True, capture_output=True)
+        args = (self.db, Path("data"), build, Path("data/processed/review.csv"))
+        run = sync(*args)
+        counts = self.db.execute(text("""
+            SELECT (SELECT count(*) FROM card_snapshots),
+                   (SELECT count(*) FROM quality_checks),
+                   (SELECT count(*) FROM parse_benchmarks),
+                   (SELECT count(*) FROM parser_runs)
+        """)).one()
+        self.assertTrue(all(counts))
+        self.assertEqual(sync(*args), run)
+        self.assertEqual(self.scalar("SELECT count(*) FROM experiments"), 1)
+        for table, count in zip(("card_snapshots", "quality_checks", "parse_benchmarks",
+                                 "parser_runs"), counts):
+            self.assertEqual(self.scalar(f"SELECT count(*) FROM {table}"), count)
+        self.assertEqual(self.scalar("SELECT count(*) FROM pair_labels WHERE stage <> 'final'"), 0)
+        self.assertGreater(self.scalar("SELECT count(*) FROM confirmed_point_links"), 0)
+        self.assertGreater(self.scalar("SELECT count(*) FROM network_links"), 0)
+        self.assertEqual(self.scalar("SELECT count(*) FROM experiment_cards"),
+                         self.scalar("SELECT count(*) FROM point_memberships"))
+        self.assertGreater(self.scalar("SELECT count(*) FROM linking_results WHERE NOT selected"), 0)
+        self.assertEqual(self.scalar("SELECT count(prediction) FROM linking_results WHERE NOT selected"), 0)
+        self.assertEqual(self.scalar("SELECT count(*) FROM component_stats"), 6)
+        report = build_report(self.db, build / "link_cards", run)
+        self.assertEqual(len(report["steps"]),
+                         self.scalar("SELECT count(DISTINCT point_id) FROM point_memberships"))
+        self.assertEqual(len(report["branches"]), self.scalar("SELECT count(*) FROM network_links"))
+        report["cards"][0]["name"] = "</script><script>unexpected()</script>"
+        export(report, self.root / "graph.html")
+        page = (self.root / "graph.html").read_text(encoding="utf-8")
+        self.assertNotIn("/*DATA*/", page)
+        self.assertNotIn("<script>unexpected()", page)
+        self.assertEqual(self.scalar("""
+            SELECT count(*) FROM component_stats WHERE missing + matched + different <> total
+            OR (missing=total AND match_rate IS NOT NULL)
+        """), 0)

@@ -26,6 +26,65 @@ python -m src.python.storage stats
 для своей БД и начать с `alembic upgrade head`. Переменная имеет приоритет.
 Миграция `001` при откате удаляет таблицы с данными.
 
+## Загрузка данных команды и графа
+
+После запуска PostgreSQL и установки зависимостей выполните из корня проекта
+с активным окружением `.venv`. При локальном запуске Compose с паролем из
+`.env` сначала выполните `export POSTGRES_PASSWORD="$(sed -n 's/^POSTGRES_PASSWORD=//p' .env)"`.
+Это пример для простого файла без кавычек. При заданном `DATABASE_URL` он
+имеет приоритет.
+
+```bash
+cmake -S src/cpp -B build/local -DENABLE_HTTP_CHECK=OFF
+cmake --build build/local
+alembic upgrade head
+python -m src.python.sync
+```
+
+Этот вариант заменяет ручную загрузку файлов ниже. Проверки URL по сети
+не выполняются. Команда загружает `cards.csv`, `cards_catalogs.csv`,
+`cards_2gis.csv`, оба сбора `cards_zoon.csv`, отчёты C++ и журналы ошибок.
+Данные о запуске парсера, тестах скорости разбора и доменах каталогов
+хранятся в `parser_runs`, `parse_benchmarks`, `catalog_domains`.
+Повторная загрузка тех же данных возвращает прежний эксперимент. Ошибка
+откатывает транзакцию синхронизации. Временные CSV удаляются после обработки.
+
+Граф строится только по `cards.csv` и `cards_catalogs.csv`, для которых есть
+разметка. Не меняйте порядок строк и имена этих файлов: они входят в ключ
+`experiment_cards.csv_key`. Снимок определяется по точной версии файла и
+порядку строк, даже если у филиалов одинаковый URL.
+
+По умолчанию `data/processed/review.csv` загружается со стадией `final`
+и автором `qukale`. Эта стадия определяет связи для графа. Независимая
+проверка учитывается отдельно на стадии `review`. Для неё и обновлённой
+итоговой разметки используйте CSV того же формата:
+
+```bash
+python -m src.python.sync --stage review --review second.csv --reviewer 'Участник 2'
+python -m src.python.sync --stage final --review agreed.csv --reviewer 'Команда'
+```
+
+Каждый запуск строит граф по меткам **только указанного файла**. Для итогового
+графа передайте полную согласованную разметку. `experiment_reviews` хранит
+историю по экспериментам, `pair_labels` — последнее записанное решение по
+паре и стадии. Только `final` попадает в `confirmed_point_links` и `network_links`.
+
+Запросы для дашборда (замените `1` на ID, напечатанный командой):
+
+```sql
+SELECT selected, count(*) AS pairs, count(label) AS labeled, count(prediction) AS predicted
+FROM linking_results WHERE experiment_id = 1 GROUP BY selected;
+SELECT * FROM component_stats WHERE experiment_id = 1;
+SELECT * FROM component_comparisons WHERE experiment_id = 1 AND outcome = 'different';
+```
+
+`selected=false` означает контрольную пару вне отбора. Сравнение полей
+охватывает все уникальные пары внутри каждой компоненты. Название, адрес,
+город и домен берутся из текущей нормализации, график и услуги сравниваются
+как строки без крайних пробелов. Расхождение ещё не доказывает ошибку.
+Доля пропусков рассчитана по всем парам, остальные доли — по заполненным;
+если их нет, доля равна `NULL`.
+
 ## Загрузка данных
 
 ```bash
@@ -117,7 +176,6 @@ FROM latest_cards ORDER BY id;
     "reason": "общий домен",
     "prediction": {"label": "неясно", "rationale": "нужна проверка адреса"},
     "labels": [
-      {"stage": "initial", "reviewer": "А", "label": "та же точка", "rationale": "совпадает адрес"},
       {"stage": "review", "reviewer": "Б", "label": "та же точка", "rationale": "адрес подтверждён сайтом"},
       {"stage": "final", "reviewer": "А+Б", "label": "та же точка", "rationale": "согласовано"}
     ],

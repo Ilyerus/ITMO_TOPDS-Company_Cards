@@ -103,8 +103,12 @@ def export_validator(path, output):
             writer.writerow([row[field] for field in FIELDS])
 
 
+def batch_fingerprint(path, source="legacy", report=None):
+    return digest([file_hash(path), source, file_hash(report) if report else None])
+
+
 def load_csv(db, path, source="legacy", report=None):
-    fingerprint = digest([file_hash(path), source, file_hash(report) if report else None])
+    fingerprint = batch_fingerprint(path, source, report)
     batch = db.scalar(text("""
         INSERT INTO import_batches(filename,fingerprint) VALUES (:name,:hash)
         ON CONFLICT DO NOTHING RETURNING id
@@ -169,6 +173,9 @@ def save_results(db, data):
                          {"hash": fingerprint})
     if data.get("normalized"):
         db.execute(NORMALIZED_UPSERT, data["normalized"])
+    if data.get("csv_keys"):
+        db.execute(text("INSERT INTO experiment_cards VALUES (:run,:key,:snapshot)"),
+                   [dict(run=run, key=k, snapshot=v) for k, v in data["csv_keys"].items()])
 
     for item in data.get("pairs", []):
         left, right = sorted(item["snapshots"])
@@ -178,9 +185,14 @@ def save_results(db, data):
             RETURNING id
         """), dict(a=left, b=right))
         keys = dict(run=run, pair=pair)
-        db.execute(text("INSERT INTO pair_candidates VALUES (:run,:pair,:reason)"),
-                   dict(keys, reason=item["reason"]))
+        if item.get("selected", True):
+            db.execute(text("INSERT INTO pair_candidates VALUES (:run,:pair,:reason)"),
+                       dict(keys, reason=item["reason"]))
         for label in item.get("labels", []):
+            db.execute(text("""
+                INSERT INTO experiment_reviews VALUES
+                (:run,:pair,:stage,:reviewer,:label,:rationale)
+            """), {**label, **keys})
             db.execute(text("""
                 INSERT INTO pair_labels VALUES (:pair,:stage,:reviewer,:label,:rationale)
                 ON CONFLICT (pair_id,stage) DO UPDATE SET reviewer=excluded.reviewer,

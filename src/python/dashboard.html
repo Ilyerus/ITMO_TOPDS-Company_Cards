@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Связи · Карточки компаний</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172944;--muted:#546780;--line:#dfe6ee;--blue:#285ad6;--teal:#008574;--gold:#db8625;--gray:#a4b2c5}
+body{margin:0;color:var(--ink);background:#f4f7fb;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1310px;margin:auto;padding:0 32px}
+.top{background:#112747;color:white;position:sticky;top:0;z-index:5}
+#explore{scroll-margin-top:125px}
+header,.brand,nav,.row,.tools,.legend,.line{display:flex;align-items:center;gap:12px}
+header,.row,.line{justify-content:space-between}
+header{height:74px}.brand{font-size:20px;letter-spacing:-.4px;font-weight:700}
+.brand svg{width:37px}.brand small{color:#bacbe5;font-size:13px;font-weight:400;border-left:1px solid #536787;padding-left:14px;letter-spacing:0}
+nav{gap:4px;overflow:auto}nav a{white-space:nowrap;display:block;padding:10px 14px;color:#cfdaea;border-radius:9px;font-weight:500}
+nav a.active,nav a:hover{background:#30496e;color:white}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-.9px;line-height:1.26}h2{font-size:18px;letter-spacing:-.3px}h3{font-size:15px}
+p,small,footer{color:var(--muted)}small{font-size:12px}p{margin-top:5px}
+.intro{margin:26px 0 20px}.label{font-size:11px;letter-spacing:1.6px;color:var(--teal);font-weight:750;text-transform:uppercase;margin-bottom:6px}
+.row,.tools{flex-wrap:wrap}
+.grid,.kpis{display:grid;gap:16px;margin-bottom:16px;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.box,.kpi{background:white;border:1px solid var(--line);border-radius:15px;padding:21px 23px;min-width:0;box-shadow:0 2px 3px #162c4903}
+.box+.box{margin-top:16px}.grid .box+.box{margin:0}
+.kpi{padding:17px 20px}.kpi .num{font-size:31px;letter-spacing:-1px;font-weight:680;line-height:1.45}
+.kpi .key{color:var(--muted);font-size:14px;font-weight:550}.key:before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--tone);margin-right:8px}
+.track{height:7px;border-radius:10px;background:#eef2f8;overflow:hidden;display:flex}
+.track i{display:block;background:var(--tone);height:100%}
+.kpi .track{height:4px;margin-top:13px}
+.tools{margin:15px 0}.tools input{flex:1;min-width:180px}
+button,select,input{font:inherit;border:1px solid #cdd8e6;border-radius:8px;background:white;color:var(--ink);padding:8px 11px}
+button,select{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button:hover:enabled,select:hover{border-color:var(--blue)}
+.btn{color:var(--blue);background:#edf3ff;border-radius:8px;font-size:13px;padding:8px 12px;font-weight:600}
+.badge{font-size:12px;display:inline-block;padding:4px 9px;border-radius:6px;background:#e8f6f1;color:#07695e;font-weight:600}
+.warn{background:#fff2df;color:#94510f}
+.donut{width:155px;height:155px;border-radius:50%;display:grid;place-items:center;flex:none}
+.donut div{width:113px;height:113px;background:white;border-radius:50%;display:grid;align-content:center;text-align:center}
+.donut b{font-size:28px;line-height:1.1}
+.mix{display:flex;align-items:center;gap:24px;margin-top:25px}.mix>div+div{flex:1}
+.line{font-size:13px;margin:12px 0}.line b{white-space:nowrap}
+.dot{display:inline-block;background:var(--tone);width:10px;height:10px;border-radius:50%;margin-right:7px}
+.chart{display:block;width:100%;margin-top:8px}
+.note{margin-top:16px;background:#eff5ff;color:#344f73;border-radius:9px;padding:13px 15px;font-size:13px}
+.hint{margin-top:16px;line-height:1.6}
+.scroll{overflow:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:12px 10px;text-align:left;border-bottom:1px solid #e8edf4;vertical-align:middle}
+td{max-width:380px;overflow-wrap:anywhere}td small,td a{display:block;margin-top:3px}
+th{color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap;background:#f6f8fc}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:#fafcff}
+.barrow{margin-top:14px}.barrow .line{margin:0 0 6px}
+.legend{font-size:12px;color:var(--muted);flex-wrap:wrap}
+.cover{min-width:115px}.cover .track{margin-top:5px}
+footer{padding-top:22px;padding-bottom:24px;font-size:12px}
+iframe{border:0;width:100%;height:1160px;display:block}
+[hidden]{display:none!important}
+@media(max-width:1110px){header{height:auto;flex-wrap:wrap;padding-top:14px;padding-bottom:10px}nav{width:100%}.mix{flex-wrap:wrap;gap:14px}.mix>div+div{min-width:160px}.grid{grid-template-columns:1fr 1fr}.kpi{padding:14px}}
+@media(max-width:820px){header,main,footer{padding-left:14px;padding-right:14px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid{grid-template-columns:1fr}.box{padding:16px}.kpi .num{font-size:25px}.kpi .key{font-size:12px}h1{font-size:24px}nav a{padding:9px 10px}.intro{margin-top:18px}iframe{height:1300px}.brand small{font-size:12px}}
+</style>
+<div class="top"><header><div class="brand">
+<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 10L31 19 13 32Z" fill="none" stroke="#90afff" stroke-width="3"/><circle cx="9" cy="10" r="6" fill="#67e4cb"/><circle cx="31" cy="19" r="6" fill="white"/><circle cx="13" cy="32" r="5" fill="#91abff"/></svg>
+Связи <small>Карточки компаний</small></div><nav id="nav"></nav></header></div>
+<main><div id="view"></div><iframe hidden title="Обход графа в ширину" id="bfs" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></main>
+<footer>Кейс 04 · Стоматологии · Снимок данных за декабрь 2026 года. Для обновления пересоберите отчёт.</footer>
+<script>
+const D=/*DATA*/;
+const $=id=>document.getElementById(id);
+const m=D.metrics[0],last=D.comparison.at(-1),n=+last.cards;
+const blue='#285ad6',teal='#008574',gold='#db8625',gray='#a4b2c5';
+const fields={name:'Название',domain:'Домен',address:'Адрес',city:'Город',schedule:'График',services:'Услуги',url:'URL',collected_at:'Дата'};
+const sources={legacy:'Исходные',prodoctorov:'ПроДокторов',spravker:'Справкер',zoon:'Zoon','2gis':'2ГИС'};
+const fmt=(x,k=0)=>x==null||x===''?'—':Number(x).toLocaleString('ru-RU',{maximumFractionDigits:k});
+const pct=(x,k=1)=>x==null?'нет данных':fmt(100*x,k)+'%';
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const link=(url,caption)=>/^https?:\/\//i.test(url)?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(caption)} ↗</a>`:esc(caption);
+const intro=(title,sub,tag)=>`<div class="intro"><div class="label">${tag}</div><h1>${title}</h1><p>${sub}</p></div>`;
+const table=(heads,rows)=>`<div class="scroll"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const bar=(v,c)=>`<div class="track"><i style="--tone:${c};width:${100*v}%"></i></div>`;
+const kpis=items=>`<div class="kpis">${items.map(([name,value,detail,v,c])=>`<div class="kpi" style="--tone:${c}"><div class="key">${name}</div><div class="num">${value}</div><small>${detail}</small>${v==null?'':bar(v,c)}</div>`).join('')}</div>`;
+const dot=c=>`<i class="dot" style="--tone:${c}"></i>`;
+const head=(title,url)=>`<div class="row"><h2>${title}</h2><a href="#${url}">Подробнее →</a></div>`;
+function bars(items,max,color){
+  return items.map(([name,v])=>`<div class="barrow"><div class="line"><span>${esc(name)}</span><b>${fmt(v)}</b></div>${bar(v/max,color)}</div>`).join('');
+}
+function lineChart(mode){
+  const series=D.performance.filter(r=>r.mode==='index'),v=series.map(r=>+r[mode]);
+  const max=Math.max(...v)*1.13;
+  const X=i=>42+(i/(v.length-1))*508,Y=x=>167-134*x/max;
+  const path=v.map((x,i)=>`${X(i)},${Y(x)}`).join(' ');
+  return `<svg class="chart" viewBox="0 0 590 204" role="img" aria-label="Замеры при росте числа карточек">
+  <defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#4879f0" stop-opacity=".24"/><stop offset="1" stop-color="#4879f0" stop-opacity=".02"/></linearGradient></defs>
+  ${[0,1,2,3].map(i=>`<path d="M25 ${167-i*44}h547" stroke="#e1e9f4" stroke-dasharray="4 4"/>`).join('')}
+  <polygon fill="url(#fade)" points="42,167 ${path} 550,167"/><polyline fill="none" stroke="${blue}" stroke-width="3" points="${path}"/>
+  ${series.map((r,i)=>`<g text-anchor="middle" font-size="13"><circle cx="${X(i)}" cy="${Y(v[i])}" r="5" fill="white" stroke="${blue}" stroke-width="3"/>
+  <text x="${X(i)}" y="${Y(v[i])-14}" fill="#173971" font-weight="600">${fmt(v[i],2)}</text><text x="${X(i)}" y="189" fill="#586b84">${fmt(r.cards)}</text></g>`).join('')}</svg>`;
+}
+function overview(){
+  const names=['та же точка','другой филиал той же сети','разные организации','неясно'];
+  let end=0;
+  const colors=[teal,blue,gold,gray];
+  const slices=names.map((k,i)=>`${colors[i]} ${end}% ${end+=100*D.labels[k]/m.labeled}%`);
+  $('view').innerHTML=intro('Как алгоритм различает дубли и филиалы',
+    `Качество проверяем на ${m.base_records} карточках Ставрополя. Масштабирование — на ${fmt(n)} записях из пяти источников.`,'Обзор исследования')+
+    kpis([['Точность',pct(m.precision),`${m.tp} из ${m.tp+m.fp} решений верны`,m.precision,teal],
+          ['Полнота',pct(m.recall),`${m.tp} из ${m.gold_points} совпадений найдено`,m.recall,blue],
+          ['Полнота отбора',pct(m.candidate_recall),`${m.retained} из ${m.gold_points} пар в кандидатах`,m.candidate_recall,teal],
+          ['Экономия сравнений',pct(+last.saved_pct/100,2),`${fmt(last.candidates)} из ${fmt(n*(n-1)/2)} пар`,+last.saved_pct/100,blue]])+
+    `<div class="grid"><section class="box"><div class="row"><h2>Стоимость отбора</h2>
+    <select id="measure" aria-label="Метрика отбора"><option value="comparisons">Сравнения</option><option value="median_ms">Время, мс</option><option value="peak_kib">Память, КиБ</option></select></div>
+    <p>По горизонтали — число карточек в выборке</p><div id="plot"></div>
+    <div class="row"><small>Индекс · медиана времени за 5 запусков · пик RSS</small><a href="#speed">Все замеры →</a></div></section>
+    <section class="box">${head('Разметка пар','pairs')}<p>Итоговые решения по исходной выборке</p>
+    <div class="mix"><div class="donut" style="background:conic-gradient(${slices})"><div><b>${m.labeled}</b><small>пар</small></div></div>
+    <div>${names.map((k,i)=>`<div class="line"><span>${dot(colors[i])}${['Та же точка','Другой филиал','Разные организации','Неясно'][i]}</span><b>${D.labels[k]}</b></div>`).join('')}</div></div>
+    <div class="note">В оценке ${m.evaluated} пар. Ещё ${m.uncertain} пар с меткой «неясно» исключены.</div></section></div>
+    <div class="grid"><section class="box">${head('Где расходятся данные','fields')}
+    <p>По ${m.gold_points} прямым связям «та же точка»</p>${fieldTable()}</section>
+    <section class="box">${head('Ошибки решения','pairs')}
+    <p>Отбор сохранил все ${m.gold_points} известные совпадения. На этапе решения алгоритм пропустил ${m.fn} из них.</p>
+    ${bars([['Найдены верно',m.tp],['Пропущены',m.fn],['Ложные объединения',m.fp]],m.gold_points,blue)}
+    <div class="note">Статус «неясно» у алгоритма считается отсутствием положительного решения. Для проверки откройте исходные карточки.</div>
+    <div class="tools"><a class="btn" href="#errors">Разобрать пропуски →</a><a href="#graph">Граф точек →</a></div></section></div>
+    <section class="box"><h2>Границы оценки</h2><p>В разметке специально отобраны пары внутри и вне отбора. Метрики нельзя переносить на все ${fmt(n)} записей. В выгрузке нет отдельного протокола проверки вторым участником и контрольного сбора через 10–14 дней.</p></section>`;
+  $('measure').onchange=()=>$('plot').innerHTML=lineChart($('measure').value);
+  $('measure').onchange();
+}
+function fieldTable(){
+  return table(['Поле','Пропуски','Оба есть','Совпали','Различия'],D.fields.map(r=>[
+    fields[r.field],`${r.missing} · ${pct(r.missing_rate)}`,r.both,pct(r.equal_rate),
+    r.both?`<span class="badge ${r.different?'warn':''}">${r.different} · ${pct(r.different_rate)}</span>`:'нет данных']));
+}
+function explorer(items,options,match,columns,row,initial=''){
+  $('explore').innerHTML=`<div class="tools"><input type="search" id="search" placeholder="Поиск по названию или адресу" aria-label="Поиск">
+    ${options.map(([caption,values],i)=>`<select id="filter${i}" aria-label="${caption}"><option value="">${caption}</option>${Object.entries(values).map(([v,s])=>`<option value="${v}">${s}</option>`).join('')}</select>`).join('')}</div>
+    <div id="result"></div><div class="row"><p id="total"></p><div class="tools"><button id="prev">← Назад</button><button id="next">Далее →</button></div></div>`;
+  const filters=options.map((_,i)=>$('filter'+i));
+  filters[0].value=initial;
+  let page=0;
+  function show(){
+    const q=$('search').value.trim().toLowerCase();
+    const found=items.filter(r=>match(r,...filters.map(f=>f.value))&&[r.left,r.right].some(k=>{
+      const c=D.cards[k];return (c.name+' '+c.address).toLowerCase().includes(q);
+    }));
+    const start=page*10;
+    $('result').innerHTML=found.length?table(columns,found.slice(start,start+10).map(row)):'Ничего не найдено';
+    $('total').textContent=found.length?`${start+1}–${Math.min(start+10,found.length)} из ${found.length}`:'0 строк';
+    $('prev').disabled=!page;$('next').disabled=start+10>=found.length;
+  }
+  for(const el of [$('search'),...filters])el.oninput=()=>{page=0;show()};
+  function move(delta){page+=delta;show();$('explore').scrollIntoView({block:'start'})}
+  $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);show();
+}
+function pairCard(id){
+  const c=D.cards[id];
+  return `<b>${esc(c.name)}</b><small>${esc(c.address)}</small>${link(c.url,sources[c.source])}`;
+}
+function pairs(errors){
+  const results={fn:'Пропуск',fp:'Ложное объединение',tp:'Совпадение',tn:'Верно отклонена',excluded:'Исключена'};
+  $('view').innerHTML=intro('Проверка решений','Положительный класс — «та же точка». У каждой пары есть обоснование и ссылки на исходные карточки.','Качество алгоритма')+
+    kpis([['Верно объединены',m.tp,'TP',null,teal],['Пропущены',m.fn,'FN',null,gold],['Ложно объединены',m.fp,'FP',null,gold],['Верно отклонены',m.tn,'TN',null,blue]])+
+    `<section class="box"><h2>Разбор ${m.labeled} пар</h2><p>Нажмите на название источника для проверки. Строки с неопределённой разметкой исключены из метрик.</p><div id="explore"></div></section>`;
+  explorer(D.decisions,[['Все исходы',results],['Весь отбор',{yes:'Кандидаты',no:'Вне отбора'}]],
+    (r,f,c)=>(!f||r.result===f)&&(!c||r.candidate===(c==='yes')),
+    ['Карточка A','Карточка Б','Разметка','Алгоритм','Исход'],
+    r=>[pairCard(r.left),pairCard(r.right),`${esc(r.label)}<small>${esc(r.comment)}</small>`,
+      `${esc(r.prediction||'Вне отбора')}<small>${esc(r.reason)}</small>`,
+      `<span class="badge ${['fn','fp'].includes(r.result)?'warn':''}">${results[r.result]}</span>`],errors?'fn':'');
+}
+function differences(){
+  const status={different:'Различие',missing:'Пропуск',equal:'Совпадение'};
+  $('view').innerHTML=intro('Расхождения полей','Пропуски считаются по всем парам. Совпадения и различия — только там, где есть оба значения.','Сопоставление источников')+
+    `<section class="box">${fieldTable()}<p class="note">Общий домен помогает определить сеть. Перед переносом адреса и часов подтвердите филиал и актуальность сведений. Различие в оформлении само по себе не доказывает ошибку.</p></section>
+    <section class="box"><h2>Сравнение значений</h2><p>Вторая строка показывает результат нормализации. «—» означает отсутствие значения.</p><div id="explore"></div></section>`;
+  const cell=(r,s)=>`${esc(r['raw_'+s]||'—')}<small>${esc(r['norm_'+s]||'—')}</small>${link(r['url_'+s],sources[r['source_'+s]]+' · '+r['date_'+s])}`;
+  explorer(D.comparisons,[['Все статусы',status],['Все поля',Object.fromEntries(D.fields.map(r=>[r.field,fields[r.field]]))]],
+    (r,s,f)=>(!s||r.status===s)&&(!f||r.field===f),['Пара','Поле','Источник A','Источник Б','Статус'],
+    r=>[`${esc(D.cards[r.left].name)}<small>${esc(D.cards[r.right].name)}</small>`,fields[r.field],cell(r,'a'),cell(r,'b'),status[r.status]],'different');
+}
+function speed(){
+  const modes={index:'Индекс',full:'Перебор',append:'Добавление'};
+  const kinds={word:'Слово',name:'Название',domain:'Домен',address:'Адрес',catalog_control:'Контроль: каталог'};
+  $('view').innerHTML=intro('Сколько сравнений удалось избежать','Время — медиана пяти запусков C++ без подготовки данных. Память — максимальный RSS процесса.','Масштабирование')+
+    `<section class="box"><div class="row"><h2>Размер выборки</h2><select id="volume" aria-label="Число карточек">${D.comparison.map(r=>`<option value="${r.cards}">${fmt(r.cards)} карточек</option>`).join('')}</select></div><div id="timing"></div></section>
+    <section class="box"><h2>Рост выборки</h2>${table(['Записей','Всего пар','Кандидаты','Экономия','Сохранено совпадений','Пропуски против перебора'],D.comparison.map(r=>[fmt(r.cards),fmt(r.cards*(r.cards-1)/2),fmt(r.candidates),fmt(r.saved_pct,2)+'%',`${r.retained_points} / ${r.verified_points}`,fmt(r.missed_points)]))}
+    <p>После 500 записей полный перебор не запускался. Число возможных пар вычислено по формуле n(n−1)/2. Разметка остаётся той же при расширении выборки.</p></section>
+    <section class="box"><h2>Крупнейшие группы · ${fmt(n)} записей</h2><p>Контрольные домены каталогов исключены из индекса. Одни и те же пары могут встречаться в нескольких группах.</p>
+    ${table(['Критерий','Значение','Карточки','Пар до дедупликации','Лишние пары'],D.groups.map(r=>[kinds[r.kind],esc(r.key),fmt(r.members),fmt(r.raw_pairs),fmt(r.extra_pairs)]))}</section>`;
+  $('volume').value=last.cards;
+  $('volume').onchange=()=>{
+    const r=D.comparison.find(x=>x.cards===$('volume').value);
+    $('timing').innerHTML=table(['Метод','Сравнений','Возможных пар','Время, мс','Пик RSS, КиБ'],D.performance.filter(x=>x.cards===r.cards).map(x=>[modes[x.mode],fmt(x.comparisons),fmt(x.possible_pairs),fmt(x.median_ms,3),fmt(x.peak_kib)]))+
+      `<div class="note">Добавлено ${fmt(r.cards-r.old_cards)} к ${fmt(r.old_cards)} карточкам. ${r.append_equal==='True'?'Пары и прогнозы совпали с пересчётом индекса с нуля.':'Результат отличается от пересчёта.'} Время добавления не включает построение старого индекса.</div>`;
+  };$('volume').onchange();
+}
+function coverage(){
+  const cities=Object.entries(D.cities).sort((a,b)=>b[1]-a[1]);
+  $('view').innerHTML=intro('Источники и пропуски',`В отчёте ${fmt(n)} строк: ${m.base_records} в исходной выборке и ${fmt(n-m.base_records)} дополнительных. Повтор URL не обязательно означает дубль.`,'Сбор данных')+
+    `<section class="box">${table(['Источник','Строк','Уникальных URL','Повторов URL','Без URL','Свои домены','Заполненность'],D.sources.map(r=>[sources[r.source],fmt(r.records),fmt(r.distinct_urls),r.repeated_urls,r.missing_urls,r.usable_domains,`<div class="cover">${pct(r.fill_rate)}${bar(r.fill_rate,teal)}</div>`]))}</section>
+    <div class="grid" style="margin-top:16px"><section class="box"><div class="row"><h2>Заполненность полей</h2><select aria-label="Источник" id="source">${D.sources.map(s=>`<option value="${s.source}">${sources[s.source]}</option>`).join('')}</select></div><div id="sourceTable"></div></section>
+    <section class="box"><h2>2ГИС · крупнейшие группы по городу</h2>${bars(cities.filter(x=>x[0]!=='Без города').slice(0,8),cities[0][1],blue)}<p class="hint">Без города: ${D.cities['Без города']||0}. Названия показаны как в выгрузке.</p></section></div>
+    <section class="box"><h2>Запуски сборщика</h2>${table(['Время','Источник','Запросы','Из кеша','Новые строки','Время, с','Пик, МБ'],D.parser.map(r=>[esc(r.time.replace('T',' ')),sources[r.source],r.requests,r.from_cache,fmt(r.new_records),fmt(r.seconds,2),fmt(r.peak_memory_mb,2)]))}</section>`;
+  $('source').onchange=()=>$('sourceTable').innerHTML=table(['Поле','Заполнено','Пропуски','Доля заполненных'],D.source_fields.filter(r=>r.source===$('source').value).map(r=>[fields[r.field],fmt(r.filled),fmt(r.missing),pct(r.fill_rate)]));
+  $('source').onchange();
+}
+function graph(){
+  const names={baseline:'Исходный граф',add_cross_link:'Ложная связь',drop_link:'Пропуск ребра'};
+  $('view').innerHTML=`<details class="box" style="margin-top:18px"><summary style="cursor:pointer;font-weight:600">Эксперимент: как ошибка меняет граф · ${fmt(n)} записей</summary>
+    <p>В расширенной выборке используются только рёбра из разметки ${m.base_records} карточек. Остальные вершины изолированы. Ниже расположен интерактивный граф исходной выборки.</p>
+    ${table(['Сценарий','Компоненты','Максимальный размер','Пар, связанных путём'],D.graph.map(r=>[names[r.scenario],fmt(r.components),r.largest,r.connected_pairs]))}</details>`;
+  if(!$('bfs').srcdoc)$('bfs').srcdoc=D.graphPage;
+}
+const tabs={overview:['Обзор',overview],graph:['Граф',graph],pairs:['Решения',()=>pairs(false)],fields:['Расхождения',differences],speed:['Производительность',speed],sources:['Источники',coverage]};
+function route(){
+  const key=location.hash.slice(1),active=key==='errors'?'pairs':Object.hasOwn(tabs,key)?key:'overview';
+  $('nav').innerHTML=Object.entries(tabs).map(([k,[name]])=>`<a href="#${k}" class="${k===active?'active':''}">${name}</a>`).join('');
+  $('bfs').hidden=active!=='graph';
+  if(key==='errors')pairs(true);else tabs[active][1]();
+  window.scrollTo(0,0);
+}
+window.addEventListener('message',e=>{
+  if(e.source===$('bfs').contentWindow&&Number.isInteger(e.data?.graphHeight)&&e.data.graphHeight>0)
+    $('bfs').style.height=Math.min(e.data.graphHeight+4,10000)+'px';
+});
+window.onhashchange=route;route();
+</script>
+</html>

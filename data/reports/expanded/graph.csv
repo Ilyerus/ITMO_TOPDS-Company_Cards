@@ -1,0 +1,4 @@
+basis,scenario,left,right,components,largest,connected_pairs
+review,baseline,,,1901,3,36
+review,add_cross_link,cards.csv:8:6318411dfe3a,cards.csv:17:379325117a1a,1900,6,45
+review,drop_link,cards.csv:2:450532cd849f,cards_catalogs.csv:43:87fd4b4e93a6,1902,3,35
