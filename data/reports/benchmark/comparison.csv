@@ -1,0 +1,5 @@
+cards,old_cards,candidates,saved_pct,append_equal,full_points,missed_points,verified_points,retained_points
+25,20,27,91.0,True,0,0,0,0
+50,40,42,96.5714,True,1,0,0,0
+92,73,170,95.9388,True,31,0,0,0
+105,92,208,96.1905,True,33,0,0,0
