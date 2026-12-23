@@ -43,3 +43,5 @@ build/local/quality/quality_audit data/raw/cards.csv data/reports/legacy
 
 Подробнее см. [парсер](docs/parser.md), [связывание](docs/linking.md)
 и [PostgreSQL](docs/database.md).
+
+[Сравнение алгоритмов, замеры и эксперименты с графом](docs/benchmark.md)

@@ -7,3 +7,4 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_subdirectory(quality)
 add_executable(link_cards linking/main.cpp linking/matcher.cpp)
+add_executable(link_benchmark linking/benchmark.cpp linking/matcher.cpp)

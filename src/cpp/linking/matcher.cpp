@@ -25,29 +25,37 @@ set<string> keywords(const string& name) {
     return result;
 }
 
+// Сначала ищем совпадения с уже добавленными карточками, затем сохраняем индекс.
+map<size_t, string> CandidateIndex::append(const Record& c) {
+    const size_t i = count++;
+    map<size_t, string> matches;
+    auto add = [&](const string& key, const string& reason) {
+        auto& group = groups[key];
+        for (size_t j : group) {
+            auto& reasons = matches[j];
+            if (!reasons.empty()) reasons += ", ";
+            reasons += reason;
+        }
+        group.push_back(i);
+    };
+    if (!c.domain.empty()) add("d:" + c.domain, "домен");
+    if (c.city.empty()) return matches;
+    string prefix = c.city + "\t";
+    if (!c.address.empty()) add("a:" + prefix + c.address, "город и адрес");
+    if (!c.name.empty()) add("n:" + prefix + c.name, "город и название");
+    for (const auto& word : c.words) {
+        if (word.find_first_not_of("0123456789") != string::npos)
+            add("w:" + prefix + word, "слово " + word);
+    }
+    return matches;
+}
+
 map<Pair, string> candidates(const vector<Record>& cards) {
-    unordered_map<string, vector<size_t>> groups;
+    CandidateIndex index;
     map<Pair, string> pairs;
     for (size_t i = 0; i < cards.size(); ++i) {
-        const auto& c = cards[i];
-        auto add = [&](const string& key, const string& reason) {
-            auto& group = groups[key];
-            for (size_t j : group) {
-                auto& reasons = pairs[{j, i}];
-                if (!reasons.empty()) reasons += ", ";
-                reasons += reason;
-            }
-            group.push_back(i);
-        };
-        if (!c.domain.empty()) add("d:" + c.domain, "домен");
-        if (c.city.empty()) continue;
-        string prefix = c.city + "\t";
-        if (!c.address.empty()) add("a:" + prefix + c.address, "город и адрес");
-        if (!c.name.empty()) add("n:" + prefix + c.name, "город и название");
-        for (const auto& word : c.words) {
-            if (word.find_first_not_of("0123456789") != string::npos)
-                add("w:" + prefix + word, "слово " + word);
-        }
+        for (auto& [j, reason] : index.append(cards[i]))
+            pairs.emplace(Pair{j, i}, std::move(reason));
     }
     return pairs;
 }
