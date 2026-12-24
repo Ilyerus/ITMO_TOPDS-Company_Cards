@@ -4,13 +4,42 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 
 from .analytics import load_cards, rows
 from .database import engine
 from .dataset import BUILD, paths
 from .graph_report import build_report
 from .link import NETWORK, POINT
+
+
+TABLE_GROUPS = {
+    "Карточки": "sources cards card_snapshots normalized_cards",
+    "Импорт и качество": "import_batches import_rows quality_checks collection_errors",
+    "Парсер": "parser_runs parse_benchmarks catalog_domains",
+    "Эксперименты": "experiments experiment_cards performance_metrics",
+    "Сопоставление": "candidate_pairs pair_candidates pair_labels pair_predictions experiment_reviews",
+    "Граф и поля": "point_memberships field_comparisons",
+}
+
+
+def schema_report(db):
+    """Export project metadata only, without connection details or row values."""
+    meta = inspect(db)
+    tables = {}
+    for group, names in TABLE_GROUPS.items():
+        for name in names.split():
+            columns = meta.get_columns(name)
+            tables[name] = {
+                "group": group,
+                "columns": [[c["name"], getattr(c["type"], "name", None)
+                             or c["type"].compile(dialect=db.dialect), c["nullable"]] for c in columns],
+                "pk": meta.get_pk_constraint(name)["constrained_columns"],
+                "unique": [u["column_names"] for u in meta.get_unique_constraints(name)],
+                "refs": [[f["constrained_columns"], f["referred_table"], f["referred_columns"]]
+                         for f in meta.get_foreign_keys(name)],
+            }
+    return tables
 
 
 def collect(db, binary):
@@ -23,6 +52,9 @@ def collect(db, binary):
     data["labels"] = dict(Counter(row["label"] for row in data["decisions"]))
     data["cities"] = Counter(row["city"] or "Без города" for row in rows(raw / "cards_2gis.csv"))
     data["parser"] = list(rows(raw / "run_metrics.csv"))
+    data["parseBench"] = list(rows(raw / "parse_benchmark.csv"))
+    data["schema"] = schema_report(db)
+    data["hardware"], = rows(reports / "expanded/hardware.csv")
     for key in ("comparison", "performance", "graph"):
         data[key] = list(rows(reports / "expanded" / (key + ".csv")))
     largest = data["comparison"][-1]

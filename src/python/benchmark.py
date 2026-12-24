@@ -1,6 +1,8 @@
 """Сравнение перебора, группировки и добавления новой порции карточек."""
 import argparse
 import csv
+import os
+import platform
 import statistics
 import subprocess
 from collections import Counter
@@ -11,6 +13,22 @@ from urllib.parse import urlsplit
 from src.python.link import read_cards, read_labels, POINT, NETWORK
 from src.python.dataset import BUILD, paths
 from src.python.normalize import normalize_card, FIELDS, CATALOGS
+
+
+def hardware():
+    """Only public hardware characteristics, captured on the benchmark host."""
+    if platform.system() == "Darwin":
+        def sysctl(key):
+            return subprocess.check_output(["sysctl", "-n", key], text=True).strip()
+        return (sysctl("machdep.cpu.brand_string"), sysctl("hw.physicalcpu"),
+                round(int(sysctl("hw.memsize")) / 2**30, 1), f"macOS {platform.mac_ver()[0]}")
+    cpu = platform.machine()
+    info = Path("/proc/cpuinfo")
+    if info.exists():
+        cpu = next((line.split(":", 1)[1].strip() for line in info.read_text().splitlines()
+                    if line.startswith("model name") and ":" in line), cpu)
+    memory = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
+    return cpu, "", round(memory / 2**30, 1), platform.system()
 
 
 def save(folder, name, header, rows):
@@ -129,6 +147,7 @@ def benchmark(files, binary, output, sizes=None, split=None, repeats=3, full_lim
         checks.append((size, old, len(indexed), round(100 * (1 - len(indexed) / total), 4),
                        True, points, missed, len(gold), len(gold.intersection(indexed))))
     save(output, "performance.csv", "cards mode old_cards possible_pairs comparisons median_ms peak_kib repeats", metrics)
+    save(output, "hardware.csv", "cpu cores ram_gib system", [hardware()])
     save(output, "comparison.csv", "cards old_cards candidates saved_pct append_equal full_points missed_points verified_points retained_points", checks)
     groups.sort(key=lambda r: (r[0], -r[3], r[1], r[2]))
     save(output, "groups.csv", "cards kind key members raw_pairs extra_pairs", groups)
