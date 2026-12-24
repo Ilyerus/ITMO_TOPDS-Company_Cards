@@ -19,6 +19,7 @@ struct Decision {
 
 class CandidateIndex {
     std::unordered_map<std::string, std::vector<size_t>> groups;
+    std::unordered_map<std::string, size_t> citySizes;
     size_t count = 0;
 
 public:

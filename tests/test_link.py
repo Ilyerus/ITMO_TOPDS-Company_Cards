@@ -52,6 +52,34 @@ class LinkingTests(unittest.TestCase):
         self.assertFalse(any(f in pair for pair in predictions))
         self.assertEqual(len({x["component"] for x in read(folder / "components.csv")}), 6)
 
+    def candidate_pairs(self, rows):
+        data = str(len(rows)) + "\n" + "".join("\t".join(row) + "\n" for row in rows)
+        output = subprocess.check_output([self.binary], input=data, text=True)
+        return {tuple(map(int, line.split("\t")[:2])) for line in output.splitlines()[1:]}
+
+    def test_local_word_frequency(self):
+        rows = [(f"спектр бренд{i}", "", "", "омск") for i in range(200)]
+        rows.extend([
+            ("спектр восток", "site.ru", "", "омск"),
+            ("спектр запад", "site.ru", "", "омск"),
+            ("спектр юг", "", "мира 1", "омск"),
+            ("спектр север", "", "мира 1", "омск"),
+            ("спектр луна", "", "", "тула"),
+            ("спектр заря", "", "", "тула"),
+            ("спектр радуга", "", "", "омск"),
+            ("спектр радуга плюс", "", "", "омск"),
+        ])
+        pairs = self.candidate_pairs(rows)
+        self.assertLess(len(pairs), 100)
+        self.assertTrue({(200, 201), (202, 203), (204, 205), (206, 207)} <= pairs)
+        self.assertNotIn((0, 204), pairs)
+
+    def test_name_limit_scales_with_city(self):
+        names = [("спектр", "", "", "омск")] * 15
+        self.assertNotIn((0, 14), self.candidate_pairs(names))
+        other = [(f"бренд{i}", "", "", "омск") for i in range(400)]
+        self.assertIn((400, 414), self.candidate_pairs(other + names))
+
     def test_graph(self):
         folder = self.root / "second"
         a, b, c, d, *_ = read_cards([self.source])

@@ -1,4 +1,5 @@
 #include "matcher.hpp"
+#include <algorithm>
 #include <sstream>
 #include <regex>
 #include <unordered_map>
@@ -49,6 +50,10 @@ void Record::prepare() {
 // Сначала ищем совпадения с уже добавленными карточками, затем сохраняем индекс.
 map<size_t, string> CandidateIndex::append(const Record& c) {
     const size_t i = count++;
+    const size_t citySize = c.city.empty() ? 0 : ++citySizes[c.city];
+    // Для названий и слов берём 5% уже поступивших карточек города.
+    // Нижняя граница нужна на старте, верхняя ограничивает крупные группы.
+    const size_t nameLimit = clamp<size_t>(citySize / 20, 8, 32);
     map<size_t, string> matches;
     auto add = [&](const string& key, const string& reason, bool weak = false) {
         auto& group = groups[key];
@@ -60,6 +65,9 @@ map<size_t, string> CandidateIndex::append(const Record& c) {
             return;
         }
         for (size_t j : group) {
+            if ((key.starts_with("w:") || key.starts_with("n:")) && group.size() >= nameLimit) {
+                break;
+            }
             auto& reasons = matches[j];
             if (!reasons.empty()) reasons += ", ";
             reasons += reason;
