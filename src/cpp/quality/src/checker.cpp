@@ -209,7 +209,13 @@ HttpProbeResult HttpUrlChecker::CheckUrl(std::string_view url, std::string_view 
     }
 
     std::string raw_body;
-    curl_easy_setopt(curl, CURLOPT_URL, key.c_str());
+    // Some libcurl builds lack IDN support. Preserve port, path and query.
+    auto request_url = key;
+    if (!host.empty()) {
+        const auto start = key.find("://") + 3;
+        request_url.replace(start, key.find_first_of(":/?#", start) - start, host);
+    }
+    curl_easy_setopt(curl, CURLOPT_URL, request_url.c_str());
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, timeout_sec_);
