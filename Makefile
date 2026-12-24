@@ -55,7 +55,7 @@ analytics: build
 
 benchmark: build
 	$(PY) -m src.python.benchmark --binary $(BUILD)/link_benchmark --review $(REVIEW) \
-		--output data/reports/expanded --replace --sizes 92 250 500 1000 1500 --split 1113 --repeats 5
+		--output data/reports/expanded --replace --sizes 92 250 500 1000 1500 --split 1113 --repeats 5 --full-limit 1932
 
 dashboard: build
 	$(PY) -m src.python.dashboard --binary $(BUILD)/link_cards

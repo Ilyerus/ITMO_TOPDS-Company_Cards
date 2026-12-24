@@ -57,6 +57,25 @@ tr:last-child td{border-bottom:0}tbody tr:hover{background:#fafcff}
 .cover{min-width:115px}.cover .track{margin-top:5px}
 footer{padding-top:22px;padding-bottom:24px;font-size:12px}
 iframe{border:0;width:100%;height:1160px;display:block}
+.device{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;color:var(--muted);font-size:13px}
+.flow,.relations,.dbmenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.flow article,.dbmenu article{border:1px solid var(--line);border-radius:11px;padding:15px;min-width:0}
+.flow article{border-top:3px solid var(--teal);background:#f8fcfc}
+.flow article:nth-child(n+4){border-top-color:var(--blue);background:#f7faff}
+.flow h3{margin:8px 0}.flow small{display:block;margin-top:12px;overflow-wrap:anywhere}
+.dbmenu article{display:flex;flex-direction:column;gap:5px}
+.dbmenu button,.relations button{font:13px/1.5 monospace;text-align:left;overflow-wrap:anywhere}
+.dbmenu button{border:0;background:#f4f7fb;padding:5px 9px}
+.dbmenu button:hover,.relations button:hover{background:#e8efff}
+.dbmenu button[aria-pressed=true]{background:var(--blue);color:white}
+#entity{scroll-margin-top:135px;margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.relations{align-items:center;grid-template-columns:1fr .85fr 1fr}
+.relations>div{min-width:0;display:grid;gap:7px}
+.relations button small{display:block;white-space:normal}
+.entityName{background:#112747;color:white;padding:16px;border-radius:12px;text-align:center;overflow-wrap:anywhere}
+.entityName small{color:#c1d9ff}
+@media(max-width:1180px){header{height:auto;flex-wrap:wrap;padding-top:12px;padding-bottom:10px}nav{width:100%;flex-wrap:wrap}}
+@media(max-width:820px){.flow,.relations,.dbmenu{grid-template-columns:minmax(0,1fr)}.top{position:static}#entity{scroll-margin-top:12px}}
 [hidden]{display:none!important}
 @media(max-width:1110px){header{height:auto;flex-wrap:wrap;padding-top:14px;padding-bottom:10px}nav{width:100%}.mix{flex-wrap:wrap;gap:14px}.mix>div+div{min-width:160px}.grid{grid-template-columns:1fr 1fr}.kpi{padding:14px}}
 @media(max-width:820px){header,main,footer{padding-left:14px;padding-right:14px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid{grid-template-columns:1fr}.box{padding:16px}.kpi .num{font-size:25px}.kpi .key{font-size:12px}h1{font-size:24px}nav a{padding:9px 10px}.intro{margin-top:18px}iframe{height:1300px}.brand small{font-size:12px}}
@@ -82,6 +101,9 @@ const table=(heads,rows)=>`<div class="scroll"><table><thead><tr>${heads.map(h=>
 const bar=(v,c)=>`<div class="track"><i style="--tone:${c};width:${100*v}%"></i></div>`;
 const kpis=items=>`<div class="kpis">${items.map(([name,value,detail,v,c])=>`<div class="kpi" style="--tone:${c}"><div class="key">${name}</div><div class="num">${value}</div><small>${detail}</small>${v==null?'':bar(v,c)}</div>`).join('')}</div>`;
 const dot=c=>`<i class="dot" style="--tone:${c}"></i>`;
+const hw=D.hardware;
+const device=`<div class="device"><span class="badge">C++</span>${esc(hw.cpu)}${hw.cores?' · ядер: '+fmt(hw.cores):''} · ${fmt(hw.ram_gib,1)} ГиБ ОЗУ · ${esc(hw.system)}</div>`;
+const parserDevice='<div class="device"><span class="badge">Python · 23.12.2026</span>Apple M4 · ядер: 10 · 16 ГиБ ОЗУ · macOS · пик выделений Python (tracemalloc)</div>';
 const head=(title,url)=>`<div class="row"><h2>${title}</h2><a href="#${url}">Подробнее →</a></div>`;
 function bars(items,max,color){
   return items.map(([name,v])=>`<div class="barrow"><div class="line"><span>${esc(name)}</span><b>${fmt(v)}</b></div>${bar(v/max,color)}</div>`).join('');
@@ -112,7 +134,7 @@ function overview(){
     `<div class="grid"><section class="box"><div class="row"><h2>Стоимость отбора</h2>
     <select id="measure" aria-label="Метрика отбора"><option value="comparisons">Сравнения</option><option value="median_ms">Время, мс</option><option value="peak_kib">Память, КиБ</option></select></div>
     <p>По горизонтали — число карточек в выборке</p><div id="plot"></div>
-    <div class="row"><small>Индекс · медиана времени за 5 запусков · пик RSS</small><a href="#speed">Все замеры →</a></div></section>
+    ${device}<div class="row"><small>Индекс · медиана времени за ${fmt(D.performance[0].repeats)} запусков · пик RSS</small><a href="#speed">Все замеры →</a></div></section>
     <section class="box">${head('Разметка пар','pairs')}<p>Итоговые решения по исходной выборке</p>
     <div class="mix"><div class="donut" style="background:conic-gradient(${slices})"><div><b>${m.labeled}</b><small>пар</small></div></div>
     <div>${names.map((k,i)=>`<div class="line"><span>${dot(colors[i])}${['Та же точка','Другой филиал','Разные организации','Неясно'][i]}</span><b>${D.labels[k]||0}</b></div>`).join('')}</div></div>
@@ -180,13 +202,27 @@ function differences(){
     (r,s,f)=>(!s||r.status===s)&&(!f||r.field===f),['Пара','Поле','Источник A','Источник Б','Статус'],
     r=>[`${esc(D.cards[r.left].name)}<small>${esc(D.cards[r.right].name)}</small>`,fields[r.field],cell(r,'a'),cell(r,'b'),status[r.status]],'different');
 }
+function largeSample(){
+  const runs=D.performance.filter(r=>r.cards===last.cards);
+  const byMode=Object.fromEntries(runs.map(r=>[r.mode,r]));
+  const {full,index,append}=byMode;
+  const ratio=full&&+index.median_ms>0?fmt(full.median_ms/index.median_ms,1)+'×':'—';
+  return `<section class="box"><div class="row"><h2>Часть 2 · ${fmt(n)} карточек</h2><a href="#sources">Замеры сбора и разбора 2ГИС →</a></div>
+    ${device}
+    ${kpis([['Индекс',fmt(index.median_ms,3)+' мс',fmt(index.comparisons)+' сравнений',null,teal],
+      ['Перебор',full?fmt(full.median_ms,3)+' мс':'—',full?fmt(full.comparisons)+' сравнений':'Нет замера',null,blue],
+      ['Ускорение',ratio,'Перебор / индекс',null,teal],
+      ['Добавление',fmt(append.median_ms,3)+' мс','Новых карточек: '+fmt(n-last.old_cards),null,blue]])}
+    <p>Пик RSS: индекс — ${fmt(index.peak_kib)} КиБ${full?`, перебор — ${fmt(full.peak_kib)} КиБ`:''}, добавление — ${fmt(append.peak_kib)} КиБ.</p>
+    ${full?`<p>Полный перебор дал ${fmt(last.full_points)} прогнозов «та же точка». Из них вне индекса: ${fmt(last.missed_points)}. Ручная проверка охватывает исходные ${m.base_records} карточки.</p>`:''}</section>`;
+}
 function speed(){
   const modes={index:'Индекс',full:'Перебор',append:'Добавление'};
   const kinds={word:'Слово',name:'Название',domain:'Домен',address:'Адрес',catalog_control:'Контроль: каталог'};
-  $('view').innerHTML=intro('Сколько сравнений удалось избежать','Время — медиана пяти запусков C++ без подготовки данных. Память — максимальный RSS процесса.','Масштабирование')+
-    `<section class="box"><div class="row"><h2>Размер выборки</h2><select id="volume" aria-label="Число карточек">${D.comparison.map(r=>`<option value="${r.cards}">${fmt(r.cards)} карточек</option>`).join('')}</select></div><div id="timing"></div></section>
+  $('view').innerHTML=intro('Сколько сравнений удалось избежать',`Время — медиана по ${fmt(D.performance[0].repeats)} запускам C++ без подготовки данных. Память — максимальный RSS процесса, включая входные данные.`,'Масштабирование')+largeSample()+
+    `<section class="box"><div class="row"><h2>Размер выборки</h2><select id="volume" aria-label="Число карточек">${D.comparison.map(r=>`<option value="${r.cards}">${fmt(r.cards)} карточек</option>`).join('')}</select></div>${device}<div id="timing"></div></section>
     <section class="box"><h2>Рост выборки</h2>${table(['Записей','Всего пар','Кандидаты','Экономия','Сохранено совпадений','Пропуски против перебора'],D.comparison.map(r=>[fmt(r.cards),fmt(r.cards*(r.cards-1)/2),fmt(r.candidates),fmt(r.saved_pct,2)+'%',`${r.retained_points} / ${r.verified_points}`,fmt(r.missed_points)]))}
-    <p>После 500 записей полный перебор не запускался. Число возможных пар вычислено по формуле n(n−1)/2. Разметка остаётся той же при расширении выборки.</p></section>
+    <p>Число возможных пар: n(n−1)/2. Сохранённые совпадения считаются по разметке. Пропуски против перебора — по прогнозам алгоритма; прочерк означает отсутствие замера.</p></section>
     <section class="box"><h2>Крупнейшие группы · ${fmt(n)} записей</h2><p>Контрольные домены каталогов исключены из индекса. Одни и те же пары могут встречаться в нескольких группах.</p>
     ${table(['Критерий','Значение','Карточки','Пар до дедупликации','Лишние пары'],D.groups.map(r=>[kinds[r.kind],esc(r.key),fmt(r.members),fmt(r.raw_pairs),fmt(r.extra_pairs)]))}</section>`;
   $('volume').value=last.cards;
@@ -202,7 +238,11 @@ function coverage(){
     `<section class="box">${table(['Источник','Строк','Уникальных URL','Повторов URL','Без URL','Свои домены','Заполненность'],D.sources.map(r=>[sources[r.source],fmt(r.records),fmt(r.distinct_urls),r.repeated_urls,r.missing_urls,r.usable_domains,`<div class="cover">${pct(r.fill_rate)}${bar(r.fill_rate,teal)}</div>`]))}</section>
     <div class="grid" style="margin-top:16px"><section class="box"><div class="row"><h2>Заполненность полей</h2><select aria-label="Источник" id="source">${D.sources.map(s=>`<option value="${s.source}">${sources[s.source]}</option>`).join('')}</select></div><div id="sourceTable"></div></section>
     <section class="box"><h2>2ГИС · крупнейшие группы по городу</h2>${bars(cities.filter(x=>x[0]!=='Без города').slice(0,8),cities[0][1],blue)}<p class="hint">Без города: ${D.cities['Без города']||0}. Названия показаны как в выгрузке.</p></section></div>
-    <section class="box"><h2>Запуски сборщика</h2>${table(['Время','Источник','Запросы','Из кеша','Новые строки','Время, с','Пик, МБ'],D.parser.map(r=>[esc(r.time.replace('T',' ')),sources[r.source],r.requests,r.from_cache,fmt(r.new_records),fmt(r.seconds,2),fmt(r.peak_memory_mb,2)]))}</section>`;
+    <section class="box"><h2>Часть 2 · сбор карточек</h2>${parserDevice}<p>Время включает сетевые запросы и паузы. В последнем столбце показан пик памяти Python, а в замерах C++ — RSS всего процесса.</p>
+    ${table(['Дата и время','Источник','Страницы','Запросы','Из кеша','Новых','Всего','Время, с','Пик, МиБ'],D.parser.map(r=>[esc(r.time.replace('T',' ')),sources[r.source],fmt(r.pages_loaded),fmt(r.requests),fmt(r.from_cache),fmt(r.new_records),fmt(r.total_records),fmt(r.seconds,2),fmt(r.peak_memory_mb,2)]))}</section>
+    <section class="box"><div class="row"><h2>Разбор сохранённых ответов 2ГИС</h2><a href="#speed">Сопоставление карточек →</a></div>${parserDevice}
+    <p>Повторный разбор JSON без сети и чтения файлов с диска. В разных ответах встречаются одни и те же организации. Столбец «Записей» учитывает повторы до удаления дублей.</p>
+    ${table(['Серия','Страниц','Записей','Время, с','мс / запись','Пик, МиБ'],D.parseBench.map(r=>[esc(r.time.replace('T',' ')),fmt(r.pages),fmt(r.records),fmt(r.seconds,4),fmt(r.ms_per_record,4),fmt(r.peak_memory_mb,2)]))}</section>`;
   $('source').onchange=()=>$('sourceTable').innerHTML=table(['Поле','Заполнено','Пропуски','Доля заполненных'],D.source_fields.filter(r=>r.source===$('source').value).map(r=>[fields[r.field],fmt(r.filled),fmt(r.missing),pct(r.fill_rate)]));
   $('source').onchange();
 }
@@ -213,13 +253,52 @@ function graph(){
     ${table(['Сценарий','Компоненты','Максимальный размер','Пар, связанных путём'],D.graph.map(r=>[names[r.scenario],fmt(r.components),r.largest,r.connected_pairs]))}</details>`;
   if(!$('bfs').srcdoc)$('bfs').srcdoc=D.graphPage;
 }
-const tabs={overview:['Обзор',overview],graph:['Граф',graph],pairs:['Решения',()=>pairs(false)],fields:['Расхождения',differences],speed:['Производительность',speed],sources:['Источники',coverage]};
+function architecture(){
+  const stages=[
+    ['Сбор','2ГИС, Zoon и сайты клиник. Адаптеры извлекают карточки, кешируют ответы и записывают ошибки. Исходные CSV можно обработать без сети.','Python · parser/run.py → data/raw','sources'],
+    ['Контроль качества','Валидатор проверяет поля и формирует отчёт для каждой строки. В локальной сборке сетевые проверки отключены.','C++ · quality_audit → quality_checks','fields'],
+    ['Хранилище','Импорт связывает строки CSV со снимками. Исходные поля и нормализованные значения хранятся отдельно. Миграции выполняются перед загрузкой.','PostgreSQL 16 · Alembic · SQLAlchemy','schema'],
+    ['Сопоставление','Python нормализует CSV. Индекс C++ отбирает пары по домену, адресу и названию. Для оценки алгоритм получает карточки без ручных меток.','link.py → link_cards → пары и прогнозы','pairs'],
+    ['Разметка и граф','Итоговые метки «та же точка» задают рёбра. BFS выделяет компоненты, а экспортёр сверяет ход обхода с БД. Связи филиалов выводятся отдельно.','review.csv → Graph::components → PostgreSQL','graph'],
+    ['Аналитика и отчёт','Аналитика сравнивает прогнозы с разметкой. Замеры выполняются отдельно. Экспортёр сверяет JSON и CSV с БД и собирает автономный HTML.','analytics.py + benchmark.py → dashboard.py','speed']
+  ];
+  $('view').innerHTML=intro('Архитектура проекта','От первичных источников до проверки конкретной пары. Выберите этап, чтобы перейти к его результатам.','Устройство системы')+
+    `<section class="box"><div class="row"><h2>Путь данных</h2><a class="btn" href="#schema">Схема таблиц БД ↓</a></div>
+    <div class="flow">${stages.map(([title,text,code,tab],i)=>`<article><span class="label">Этап 0${i+1}</span><h3><a href="#${tab}">${title} →</a></h3>${text}<small>${esc(code)}</small></article>`).join('')}</div>
+    <div class="note"><b>make pipeline</b> · Миграции → проверка БД → сборка C++ → синхронизация → связывание → аналитика → замеры → HTML. Сбор с сайтов запускается отдельно.</div></section>
+    <section class="box" id="schema" style="scroll-margin-top:135px"><div class="row"><h2>Схема таблиц БД</h2><span class="badge">PostgreSQL · таблиц: ${Object.keys(D.schema).length}</span></div>
+    <p>Выберите таблицу, чтобы увидеть поля и связи. Стрелка ведёт от внешнего ключа к таблице, на которую он ссылается. Служебная таблица Alembic исключена.</p>
+    <div class="dbmenu">${[...new Set(Object.values(D.schema).map(t=>t.group))].map(group=>`<article><h3>${esc(group)}</h3>${Object.entries(D.schema).filter(([,t])=>t.group===group).map(([name])=>`<button data-db="${esc(name)}">${esc(name)}</button>`).join('')}</article>`).join('')}</div>
+    <div id="entity"></div>
+    <div class="note"><b>Представления SQL.</b> latest_cards показывает последние снимки; confirmed_point_links и network_links разделяют точки и филиалы. linking_results объединяет отбор, прогноз и разметку. component_fields, component_comparisons и component_stats дают значения, сравнения и сводку внутри компонент.</div></section>`;
+  $('schema').onclick=e=>{
+    const btn=e.target.closest('button[data-db]');
+    if(btn){showEntity(btn.dataset.db);$('entity').scrollIntoView()}
+  };
+  showEntity('card_snapshots');
+  if(location.hash==='#schema')$('schema').scrollIntoView();
+}
+function showEntity(name){
+  const t=D.schema[name];
+  document.querySelectorAll('.dbmenu button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.db===name)));
+  const buttons=items=>items.map(([other,from,to])=>`<button data-db="${esc(other)}">${esc(other)}<small>${esc(from.join(', '))} → ${esc(to.join(', '))}</small></button>`).join('')||'<p>Нет связей</p>';
+  const incoming=Object.entries(D.schema).flatMap(([other,v])=>v.refs.filter(r=>r[1]===name).map(([a,,b])=>[other,a,b]));
+  const outgoing=t.refs.map(([a,other,b])=>[other,a,b]);
+  $('entity').innerHTML=`<div class="row"><h3>Связи таблицы · ${esc(name)}</h3><a href="#schema" onclick="document.getElementById('schema').scrollIntoView()">К списку ↑</a></div>
+    <div class="relations"><div><b>Ссылаются на неё →</b>${buttons(incoming)}</div>
+    <div class="entityName"><strong>${esc(name)}</strong><small>PK · ${esc(t.pk.join(', '))}</small></div>
+    <div><b>→ Ссылается на</b>${buttons(outgoing)}</div></div>
+    ${table(['Поле','Тип PostgreSQL','Ключи','Допускает NULL'],t.columns.map(([field,type,nullable])=>[esc(field),esc(type),
+      [t.pk.includes(field)?'PK':'',...t.refs.filter(([cols])=>cols.includes(field)).map(([cols,other,keys])=>`FK → ${esc(other)}.${esc(keys[cols.indexOf(field)])}`)].filter(Boolean).join(' · ')||'—',nullable?'Да':'Нет']))}
+    <p>PK — первичный ключ · FK — внешний ключ.${t.unique.length?' Уникальные сочетания: '+t.unique.map(u=>esc(u.join(' + '))).join('; ')+'.':''}</p>`;
+}
+const tabs={overview:['Обзор',overview],architecture:['Архитектура',architecture],graph:['Граф',graph],pairs:['Решения',()=>pairs(false)],fields:['Расхождения',differences],speed:['Производительность',speed],sources:['Источники',coverage]};
 function route(){
-  const key=location.hash.slice(1),active=key==='errors'?'pairs':Object.hasOwn(tabs,key)?key:'overview';
+  const key=location.hash.slice(1),active=key==='errors'?'pairs':key==='schema'?'architecture':Object.hasOwn(tabs,key)?key:'overview';
   $('nav').innerHTML=Object.entries(tabs).map(([k,[name]])=>`<a href="#${k}" class="${k===active?'active':''}">${name}</a>`).join('');
   $('bfs').hidden=active!=='graph';
   if(key==='errors')pairs(true);else tabs[active][1]();
-  window.scrollTo(0,0);
+  if(key!=='schema')window.scrollTo(0,0);
 }
 window.addEventListener('message',e=>{
   if(e.source===$('bfs').contentWindow&&Number.isInteger(e.data?.graphHeight)&&e.data.graphHeight>0)

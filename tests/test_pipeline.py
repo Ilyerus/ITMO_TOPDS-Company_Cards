@@ -36,7 +36,15 @@ class PipelineTests(unittest.TestCase):
             report = root / "data/reports"
             data = json.loads((report / "analytics/dashboard.json").read_text(encoding="utf-8"))
             total = sum(row["records"] for row in data["sources"])
-            self.assertTrue((report / "dashboard.html").exists())
+            html = (report / "dashboard.html").read_text(encoding="utf-8")
+            payload = json.loads(html.split("const D=", 1)[1].split(";\nconst $=", 1)[0])
+            self.assertEqual(len(payload["schema"]), 21)
+            self.assertIn([["batch_id", "row_no"], "import_rows", ["batch_id", "row_no"]],
+                          payload["schema"]["quality_checks"]["refs"])
+            self.assertEqual(set(payload["hardware"]), {"cpu", "cores", "ram_gib", "system"})
+            self.assertTrue(payload["parseBench"])
+            modes = {r["mode"] for r in payload["performance"] if int(r["cards"]) == total}
+            self.assertEqual(modes, {"index", "append", "full"})
             self.assertTrue((root / "build/predictions/points.csv").stat().st_size > 20)
             with psycopg.connect(server.get_uri()) as db:
                 self.assertEqual(db.execute("SELECT count(*) FROM import_rows").fetchone()[0], total)
