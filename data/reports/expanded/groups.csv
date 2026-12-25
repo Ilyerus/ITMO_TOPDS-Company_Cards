@@ -1,6 +1,6 @@
 cards,kind,key,members,raw_pairs,extra_pairs
-92,catalog_control,prodoctorov.ru,31,465,450
-92,catalog_control,spravker.ru,12,66,64
+92,catalog_control,prodoctorov.ru,31,465,459
+92,catalog_control,spravker.ru,12,66,65
 92,word,ставрополь / центр 7,12,66,
 92,word,ставрополь / дент,9,36,
 92,catalog_control,google.com,8,28,26
@@ -223,11 +223,11 @@ cards,kind,key,members,raw_pairs,extra_pairs
 92,word,ставрополь / центр 32,1,0,
 92,word,ставрополь / центральная,1,0,
 92,word,ставрополь / челюстно,1,0,
-250,catalog_control,2gis.ru,155,11935,11792
-250,catalog_control,prodoctorov.ru,31,465,450
+250,catalog_control,2gis.ru,155,11935,11801
+250,catalog_control,prodoctorov.ru,31,465,459
 250,word,ставрополь / центр 7,18,153,
 250,word,ставрополь / дент,15,105,
-250,catalog_control,spravker.ru,12,66,64
+250,catalog_control,spravker.ru,12,66,65
 250,catalog_control,google.com,8,28,26
 250,word,ставрополь / африка,8,28,
 250,address,ставрополь / шпаковская 115,7,21,
@@ -848,11 +848,11 @@ cards,kind,key,members,raw_pairs,extra_pairs
 250,word,ставрополь / эстетичная,1,0,
 250,word,ставрополь / юздента,1,0,
 250,word,ставрополь / юрстом,1,0,
-500,catalog_control,2gis.ru,405,81810,81570
-500,catalog_control,prodoctorov.ru,31,465,450
+500,catalog_control,2gis.ru,405,81810,81579
+500,catalog_control,prodoctorov.ru,31,465,459
 500,word,ставрополь / центр 7,18,153,
 500,word,ставрополь / дент,15,105,
-500,catalog_control,spravker.ru,12,66,64
+500,catalog_control,spravker.ru,12,66,65
 500,catalog_control,google.com,8,28,26
 500,word,ставрополь / африка,8,28,
 500,address,ставрополь / шпаковская 115,7,21,
@@ -2223,14 +2223,14 @@ cards,kind,key,members,raw_pairs,extra_pairs
 500,word,ставрополь / эстетичная,1,0,
 500,word,ставрополь / юздента,1,0,
 500,word,ставрополь / юрстом,1,0,
-1000,catalog_control,2gis.ru,905,409060,407929
-1000,catalog_control,prodoctorov.ru,31,465,450
+1000,catalog_control,2gis.ru,905,409060,408227
+1000,catalog_control,prodoctorov.ru,31,465,459
 1000,word,краснодар / clinic,22,231,
 1000,word,ставрополь / центр 7,18,153,
 1000,word,ставрополь / дент,15,105,
 1000,word,ессентуки / кабинет,14,91,
 1000,word,краснодар / медицинский,13,78,
-1000,catalog_control,spravker.ru,12,66,64
+1000,catalog_control,spravker.ru,12,66,65
 1000,name,ессентуки / стоматологический кабинет,10,45,
 1000,word,пятигорск / дент,10,45,
 1000,word,ростов-на-дону / дента,9,36,
@@ -5001,8 +5001,8 @@ cards,kind,key,members,raw_pairs,extra_pairs
 1000,word,ставрополь / эстетичная,1,0,
 1000,word,ставрополь / юздента,1,0,
 1000,word,ставрополь / юрстом,1,0,
-1500,catalog_control,2gis.ru,1405,986310,984572
-1500,catalog_control,prodoctorov.ru,31,465,450
+1500,catalog_control,2gis.ru,1405,986310,984939
+1500,catalog_control,prodoctorov.ru,31,465,459
 1500,word,краснодар / clinic,23,253,
 1500,word,ставрополь / центр 7,18,153,
 1500,word,ессентуки / кабинет,15,105,
@@ -5010,7 +5010,7 @@ cards,kind,key,members,raw_pairs,extra_pairs
 1500,word,краснодар / медицинский,14,91,
 1500,word,ростов-на-дону / кабинет,14,91,
 1500,word,ростов-на-дону / дент,13,78,
-1500,catalog_control,spravker.ru,12,66,64
+1500,catalog_control,spravker.ru,12,66,65
 1500,name,ессентуки / стоматологический кабинет,11,55,
 1500,word,пятигорск / дент,11,55,
 1500,word,ростов-на-дону / дента,11,55,
@@ -9307,8 +9307,8 @@ cards,kind,key,members,raw_pairs,extra_pairs
 1500,word,шахты / улыбка,1,0,
 1500,word,шахты / фея,1,0,
 1500,word,шахты / ю,1,0,
-1932,catalog_control,2gis.ru,1837,1686366,1684066
-1932,catalog_control,prodoctorov.ru,31,465,450
+1932,catalog_control,2gis.ru,1837,1686366,1684556
+1932,catalog_control,prodoctorov.ru,31,465,459
 1932,word,краснодар / clinic,23,253,
 1932,word,ставрополь / центр 7,18,153,
 1932,word,ессентуки / кабинет,15,105,
@@ -9318,7 +9318,7 @@ cards,kind,key,members,raw_pairs,extra_pairs
 1932,word,армавир / кабинет,13,78,
 1932,word,махачкала / медицинский,13,78,
 1932,word,ростов-на-дону / дент,13,78,
-1932,catalog_control,spravker.ru,12,66,64
+1932,catalog_control,spravker.ru,12,66,65
 1932,word,волгоград / отделение,12,66,
 1932,name,ессентуки / стоматологический кабинет,11,55,
 1932,word,пятигорск / дент,11,55,

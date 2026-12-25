@@ -9,6 +9,13 @@ add_executable(quality_audit
 
 target_include_directories(quality_audit PRIVATE include)
 
+if(APPLE)
+    target_link_libraries(quality_audit PRIVATE icucore)
+else()
+    find_package(ICU REQUIRED COMPONENTS uc)
+    target_link_libraries(quality_audit PRIVATE ICU::uc)
+endif()
+
 if(ENABLE_HTTP_CHECK)
     find_package(CURL REQUIRED)
     target_link_libraries(quality_audit PRIVATE CURL::libcurl)

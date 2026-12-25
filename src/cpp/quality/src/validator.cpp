@@ -4,9 +4,10 @@
 #include <charconv>
 #include <chrono>
 #include <fstream>
-#include <regex>
+#include <memory>
 #include <set>
 #include <stdexcept>
+#include <unicode/uidna.h>
 
 using namespace std;
 
@@ -85,10 +86,29 @@ bool ProchitatStroku(istream& input, vector<string>& fields, int& line, bool& ma
     return consumed;
 }
 
-bool ValidDomain(string_view host) {
-    static const regex pattern(
-        R"(([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)");
-    return host.size() <= 253 && regex_match(host.begin(), host.end(), pattern);
+string AsciiDomain(string_view host) {
+    if (host.empty() || host.size() > INT32_MAX) return {};
+    static const auto idna = [] {
+        UErrorCode status = U_ZERO_ERROR;
+        unique_ptr<UIDNA, decltype(&uidna_close)> converter(
+            uidna_openUTS46(UIDNA_USE_STD3_RULES | UIDNA_CHECK_BIDI | UIDNA_CHECK_CONTEXTJ,
+                            &status), uidna_close);
+        if (U_FAILURE(status)) throw runtime_error("ICU IDNA initialization failed");
+        return converter;
+    }();
+    // DNS limits apply after conversion to ASCII, not to the original UTF-8 bytes.
+    char ascii[255];
+    UIDNAInfo info = UIDNA_INFO_INITIALIZER;
+    UErrorCode status = U_ZERO_ERROR;
+    const auto length = uidna_nameToASCII_UTF8(idna.get(), host.data(),
+        static_cast<int32_t>(host.size()), ascii, sizeof(ascii), &info, &status);
+    if (U_FAILURE(status) || info.errors || length <= 0) return {};
+    string domain(ascii, length);
+    if (domain.ends_with('.')) domain.pop_back();
+    const auto dot = domain.rfind('.');
+    if (domain.size() > 253 || dot == string::npos ||
+        domain.find_first_not_of("0123456789", dot + 1) == string::npos) return {};
+    return domain;
 }
 
 bool ValidDate(string_view date) {
@@ -216,7 +236,7 @@ string ExtractHostFromUrl(string_view url) {
         }
         host = host.substr(0, colon);
     }
-    return ValidDomain(host) ? ToLowerUtf8(host) : string{};
+    return AsciiDomain(host);
 }
 
 bool IsCatalogOrSocialHost(string_view host) {
@@ -293,8 +313,9 @@ void ValidateRecordContours(RowAuditResult& audit) {
         Issue(audit, required ? CheckSeverity::Fail : CheckSeverity::Warn,
               "Пропуск: " + string(kolonki[i]));
     }
-    auto domain = ToLowerUtf8(Trim(audit.card.getDomain()));
-    if (!domain.empty() && (!ValidDomain(domain) || IsCatalogOrSocialHost(domain))) {
+    auto domain = Trim(audit.card.getDomain());
+    const auto ascii = AsciiDomain(domain);
+    if (!domain.empty() && (ascii.empty() || IsCatalogOrSocialHost(ascii))) {
         Issue(audit, CheckSeverity::Warn, "Некорректный собственный домен");
     }
     auto url = Trim(audit.card.getUrl());
