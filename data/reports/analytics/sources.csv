@@ -1,0 +1,6 @@
+﻿source,records,distinct_urls,repeated_urls,missing_urls,usable_domains,fill_rate
+2gis,1835,1835,0,0,0,0.870368
+legacy,49,44,4,1,36,0.880102
+prodoctorov,31,31,0,0,0,0.625
+spravker,12,12,0,0,0,0.75
+zoon,5,5,0,0,1,0.85

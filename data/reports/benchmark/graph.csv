@@ -1,0 +1,4 @@
+basis,scenario,left,right,components,largest,connected_pairs
+prediction,baseline,,,76,3,34
+prediction,add_cross_link,cards.csv:8:6318411dfe3a,cards.csv:11:8daaecfd5ba0,75,6,43
+prediction,drop_link,cards.csv:3:9fa12bc4252b,cards_catalogs.csv:4:c3dc5e1a88d2,77,3,33

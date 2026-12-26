@@ -1,0 +1,2 @@
+﻿labeled,evaluated,uncertain,gold_points,retained,tp,fp,fn,tn,precision,recall,candidate_recall,base_records,candidates
+150,137,13,33,33,25,0,8,104,1.0,0.757576,1.0,92,131
