@@ -1,0 +1,6 @@
+time,source,host,url,kind,message
+2026-12-21T17:41:41,zoon,zoon.ru,https://zoon.ru/stavropol/medical/klinika_alfa_dent/,rate_limit,"status 429, attempt 1"
+2026-12-21T17:42:41,zoon,zoon.ru,https://zoon.ru/stavropol/medical/klinika_alfa_dent/,rate_limit,"status 429, attempt 2"
+2026-12-21T17:44:41,zoon,zoon.ru,https://zoon.ru/stavropol/medical/klinika_alfa_dent/,rate_limit,"status 429, attempt 3"
+2026-12-21T17:47:41,zoon,zoon.ru,https://zoon.ru/stavropol/medical/klinika_alfa_dent/,rate_limit,"status 429, attempt 4"
+2026-12-21T17:47:41,zoon,zoon.ru,https://zoon.ru/stavropol/medical/klinika_alfa_dent/,host_stopped,429 does not go away

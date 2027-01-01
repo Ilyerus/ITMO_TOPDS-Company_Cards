@@ -1,0 +1,6 @@
+time,source,host,url,kind,message
+2026-12-23T00:53:23,zoon,zoon.ru,https://zoon.ru/stavropol/medical/type/stomatologicheskaya_klinika/,network,ConnectTimeout: _ssl.c:1063: The handshake operation timed out
+2026-12-23T00:54:11,zoon,zoon.ru,https://zoon.ru/stavropol/medical/meditsinskij_tsentr_ladarosmed/,network,ConnectTimeout: _ssl.c:1063: The handshake operation timed out
+2026-12-23T00:56:00,zoon,zoon.ru,https://zoon.ru/stavropol/medical/stomatologicheskaya_klinika_akademiya_ulybok_na_ulitse_mira/,rate_limit,"status 429, attempt 1"
+2026-12-23T00:57:00,zoon,zoon.ru,https://zoon.ru/stavropol/medical/stomatologicheskaya_klinika_akademiya_ulybok_na_ulitse_mira/,rate_limit,"status 429, attempt 2"
+2026-12-23T00:59:01,zoon,zoon.ru,https://zoon.ru/stavropol/medical/stomatologicheskaya_klinika_akademiya_ulybok_na_ulitse_mira/,rate_limit,"status 429, attempt 3"
